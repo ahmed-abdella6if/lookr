@@ -36,7 +36,7 @@ export const emptyProduct = (brand) => ({
   name: '',
   price: '',
   description: '',
-  category: 'tshirts',
+  category: '', // must be chosen: a silent default saved trousers and shirts as T-shirts (no outfit matches)
   colors: ['black'],
   sizes: ['S', 'M', 'L', 'XL'],
   style: brand?.style ?? 'minimal',
@@ -249,6 +249,7 @@ export default function ProductForm({ initial, onSubmit, onCancel, submitLabel }
     if (f.name.trim().length < 3) er.name = t('validation.productName')
     if (!(Number(f.price) > 0)) er.price = t('validation.price')
     if (f.description.trim().length < 10) er.description = t('validation.productDescription')
+    if (!f.category) er.category = t('validation.category')
     if (!f.sizes.length) er.sizes = t('validation.sizes')
     if (hasVariants) {
       const names = f.variants.map((v) => v.name.trim().toLowerCase())
@@ -336,9 +337,11 @@ export default function ProductForm({ initial, onSubmit, onCancel, submitLabel }
         </div>
         <div>
           <label htmlFor="pf-cat" className="label">{t('admin.category')}</label>
-          <select id="pf-cat" value={f.category} onChange={(e) => { const c = e.target.value; setF((s) => ({ ...s, category: c, sizes: SIZE_SETS[defaultSet(c)].slice(0, 4) })) }} className="field">
+          <select id="pf-cat" value={f.category} onChange={(e) => { const c = e.target.value; setF((s) => ({ ...s, category: c, sizes: SIZE_SETS[defaultSet(c)].slice(0, 4) })) }} className="field" aria-invalid={!!errors.category} required>
+            <option value="" disabled>{t('common.select')}</option>
             {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{categoryLabel(c.id)}</option>)}
           </select>
+          {err('category')}
         </div>
         <div>
           <label htmlFor="pf-style" className="label">{t('product.style')}</label>

@@ -115,3 +115,35 @@ describe('audience rule (backward compatible)', () => {
     expect(run(unisexShirt, [unisexShirt, ...products.slice(1)]).results.map((x) => x.product.id)).toContain('womens-trousers')
   })
 })
+
+describe('product names in Arabic (or any script)', () => {
+  it('different Arabic-named pieces of one brand can complete each other', () => {
+    const tee = P({ id: 'ar-tee', name: 'تشيرت', category: 'tshirts', style: 'contemporary', fit: 'regular', colors: ['black'] })
+    const products = [
+      tee,
+      P({ id: 'ar-trousers', name: 'بنطلون', category: 'trousers', style: 'contemporary', fit: 'regular', colors: ['beige'] }),
+      P({ id: 'ar-jacket', name: 'جاكيت', category: 'jackets', style: 'contemporary', fit: 'regular', colors: ['camel'] }),
+    ]
+    const r = run(tee, products)
+    expect(r.results.map((x) => x.product.id)).toEqual(expect.arrayContaining(['ar-trousers', 'ar-jacket']))
+    expect(r.excluded.some((e) => e.reason === 'same-product-family')).toBe(false)
+  })
+
+  it('identical names are still treated as one product in different colours', () => {
+    const trousers = P({ id: 'ar-trousers', name: 'بنطلون', category: 'trousers', style: 'contemporary', colors: ['beige'] })
+    const products = [
+      trousers,
+      P({ id: 'ar-shirt-1', name: 'قميص', category: 'shirts', style: 'contemporary', colors: ['white'] }),
+      P({ id: 'ar-shirt-2', name: 'قميص', category: 'shirts', style: 'contemporary', colors: ['black'] }),
+    ]
+    const r = run(trousers, products)
+    expect(r.results.filter((x) => x.product.name === 'قميص')).toHaveLength(1)
+    expect(r.excluded.find((e) => e.reason === 'duplicate-family')).toBeTruthy()
+  })
+
+  it('names with no letters at all never merge different products', () => {
+    const a = P({ id: 'sym-1', name: '★★★', category: 'tshirts', style: 'minimal', colors: ['black'] })
+    const b = P({ id: 'sym-2', name: '★★★', category: 'trousers', style: 'minimal', colors: ['beige'] })
+    expect(run(a, [a, b]).results.map((x) => x.product.id)).toEqual(['sym-2'])
+  })
+})

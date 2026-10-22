@@ -30,7 +30,9 @@
 import { colorCompatibility, resolveColor } from './color.js'
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
-const words = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/[\s_-]+/).filter(Boolean)
+// Unicode-aware: Arabic (or any script) names must keep their letters. Stripping to a–z
+// once made every Arabic-named product of a brand look like the same item.
+const words = (s) => String(s ?? '').toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/[\s_-]+/).filter(Boolean)
 
 /** First table entry with a keyword equal to a word of the texts (or its plural). */
 function matchKeyword(texts, table) {
@@ -208,15 +210,27 @@ export function sourceColour(product, { variantId, colorKey } = {}) {
 }
 
 /** Product family: same brand + same name once colour words are removed (Cream / Pale Blue Linen Shirt). */
+// colour words per config, built once (groupKeyOf runs for every candidate)
+const colourWordCache = new WeakMap()
+function colourWordsOf(config) {
+  let set = colourWordCache.get(config)
+  if (!set) {
+    set = new Set([
+      ...Object.keys(config.colors).flatMap((k) => k.split('-')),
+      ...Object.keys(config.synonyms).flatMap((k) => k.split(' ')),
+      'light', 'dark', 'pale', 'deep', 'off', 'washed', 'bright',
+    ])
+    colourWordCache.set(config, set)
+  }
+  return set
+}
+
 export function groupKeyOf(product, config) {
   if (product.groupKey) return `g:${product.groupKey}`
-  const colourWords = new Set([
-    ...Object.keys(config.colors).flatMap((k) => k.split('-')),
-    ...Object.keys(config.synonyms).flatMap((k) => k.split(' ')),
-    'light', 'dark', 'pale', 'deep', 'off', 'washed', 'bright',
-  ])
+  const colourWords = colourWordsOf(config)
   const base = words(product.name).filter((w) => !colourWords.has(w)).join(' ')
-  return `${product.brandId}::${base || words(product.name).join(' ')}`
+  // a name with nothing left (only colour words, or no letters at all) is its own product
+  return `${product.brandId}::${base || words(product.name).join(' ') || `id:${product.id}`}`
 }
 
 // ── scoring ───────────────────────────────────────────────────────────────

@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bone: #f4efe7;
+  --color-paper: #ebe4d8;
+  --color-sand: #d9cdbb;
+  --color-clay: #c4936c;
+  --color-stone: #8a8378;
+  --color-ash: #5b5750;
+  --color-charcoal: #2a2927;
+  --color-ink: #121211;
+  --color-teal: #3f9fa1;
+  --color-teal-soft: #cfe4e2;
+  --color-olive: #6b6a4a;
+
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-logo: "Montserrat", "Manrope", sans-serif;
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.45s ease both;
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-nudge: nudge 2.4s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes nudge {
+    0%, 60%, 100% { transform: translateY(0); opacity: 1; }
+    30% { transform: translateY(3px); opacity: 0.6; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-bone text-ink font-sans antialiased;
+    font-feature-settings: "ss01";
+  }
+  ::selection { background: var(--color-ink); color: var(--color-bone); }
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 3px;
+  }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@layer components {
+  /* Condensed heavy display type used for oversized headlines */
+  .display {
+    font-family: var(--font-display);
+    font-stretch: 68%;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 0.86;
+  }
+  .display-wide {
+    font-family: var(--font-display);
+    font-stretch: 118%;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+  }
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .serif-accent {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .outline-text {
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1.5px currentColor;
+  }
+  .btn, .btn-dark, .btn-light, .btn-outline, .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3.5 text-[0.72rem] font-semibold uppercase tracking-[0.2em] transition-colors duration-200 disabled:opacity-40;
+  }
+  .btn-dark { @apply bg-ink text-bone hover:bg-charcoal; }
+  .btn-light { @apply bg-bone text-ink hover:bg-white; }
+  .btn-outline { @apply border border-ink text-ink hover:bg-ink hover:text-bone; }
+  .btn-ghost { @apply px-0 text-ink underline-offset-8 hover:underline; }
+  .field {
+    @apply w-full border border-ink/20 bg-white/60 px-3.5 py-3 text-sm text-ink placeholder:text-stone transition-colors focus:border-ink focus:bg-white focus:outline-none;
+  }
+  .label { @apply mb-1.5 block text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-ash; }
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .stripes {
+    background-image: repeating-linear-gradient(135deg, transparent 0 9px, rgba(18, 18, 17, 0.07) 9px 10px);
+  }
+  .dots {
+    background-image: radial-gradient(rgba(18, 18, 17, 0.16) 1px, transparent 1.2px);
+    background-size: 14px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ── Arabic / RTL ─────────────────────────────────────────────────────────
+   Alexandria (display) + IBM Plex Sans Arabic (text) keep the geometric,
+   editorial feel. Arabic script must not be letter-spaced or it breaks apart. */
+html[dir='rtl'] body {
+  font-family: 'IBM Plex Sans Arabic', var(--font-sans);
+}
+html[dir='rtl'] .display,
+html[dir='rtl'] .display-wide {
+  font-family: 'Alexandria', var(--font-display);
+  font-stretch: 100%;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.14;
+}
+html[dir='rtl'] .serif-accent {
+  font-family: 'Alexandria', var(--font-serif);
+  font-style: normal;
+  font-weight: 300;
+}
+html[dir='rtl'] .eyebrow {
+  font-size: 0.74rem;
+  letter-spacing: 0;
+}
+html[dir='rtl'] .btn,
+html[dir='rtl'] .btn-dark,
+html[dir='rtl'] .btn-light,
+html[dir='rtl'] .btn-outline,
+html[dir='rtl'] .btn-ghost,
+html[dir='rtl'] .label {
+  letter-spacing: 0;
+  font-size: 0.8rem;
+}
+html[dir='rtl'] [class*='tracking-'] {
+  letter-spacing: 0 !important;
+}
+/* Directional icons point the other way in RTL */
+html[dir='rtl'] .lucide-arrow-right,
+html[dir='rtl'] .lucide-arrow-left,
+html[dir='rtl'] .lucide-chevron-right,
+html[dir='rtl'] .lucide-chevron-left,
+html[dir='rtl'] .lucide-arrow-up-right {
+  transform: scaleX(-1);
+}

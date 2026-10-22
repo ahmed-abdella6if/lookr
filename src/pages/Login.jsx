@@ -1,0 +1,202 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { ArrowRight, MailCheck } from 'lucide-react'
+import Img from '../components/Img.jsx'
+import { Eyebrow } from '../components/ui.jsx'
+import { useAuth } from '../store/AuthContext.jsx'
+import { cx } from '../lib/format.js'
+import { t } from '../i18n/core.js'
+import { translateError } from '../i18n/errors.js'
+
+export default function Login() {
+  const auth = useAuth()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const redirect = params.get('redirect')
+  const initialMode = ['signup', 'forgot', 'reset'].includes(params.get('mode')) ? params.get('mode') : 'signin'
+  const [mode, setMode] = useState(initialMode)
+  const [form, setForm] = useState({ fullName: '', email: '', password: '', confirm: '' })
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [sent, setSent] = useState(false)
+
+  // Once signed in (and the profile has loaded) send people where they need to go.
+  useEffect(() => {
+    // a password-recovery link signs the user in; stay here until the new password is set
+    if (!auth.enabled || auth.loading || !auth.user || mode === 'reset') return
+    if (redirect) navigate(redirect, { replace: true })
+    else if (auth.isAdmin) navigate('/admin', { replace: true })
+    else if (auth.isBrandMember) navigate('/brand-dashboard', { replace: true })
+    else if (auth.profile) navigate('/account', { replace: true })
+  }, [auth.enabled, auth.loading, auth.user, auth.profile, auth.isAdmin, auth.isBrandMember, redirect, navigate, mode])
+
+  if (!auth.enabled) {
+    return (
+      <div className="mx-auto max-w-xl px-5 py-24 text-center">
+        <h1 className="display text-6xl">{t('login.demoTitle')}</h1>
+        <p className="mt-4 text-ash">{t('login.demoBody')}</p>
+        <Link to="/" className="btn-dark mt-8">{t('common.backToStore')}</Link>
+      </div>
+    )
+  }
+
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
+
+  const requestReset = async (e) => {
+    e.preventDefault()
+    setError('')
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) return setError(t('validation.email'))
+    setBusy(true)
+    try {
+      await auth.requestPasswordReset(form.email.trim())
+      setNotice(t('login.resetSent'))
+    } catch (err) {
+      setError(translateError(err.message))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const saveNewPassword = async (e) => {
+    e.preventDefault()
+    setError('')
+    if (form.password.length < 6) return setError(t('errors.passwordShort'))
+    if (form.password !== form.confirm) return setError(t('login.passwordMismatch'))
+    setBusy(true)
+    try {
+      await auth.updatePassword(form.password)
+      setForm({ ...form, password: '', confirm: '' })
+      setNotice(t('login.passwordUpdated'))
+      setMode('signin') // the effect above now takes the signed-in user onwards
+    } catch (err) {
+      setError(translateError(err.message))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const submit = async (e) => {
+    e.preventDefault()
+    setError('')
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) return setError(t('validation.email'))
+    if (form.password.length < 6) return setError(t('errors.passwordShort'))
+    if (mode === 'signup' && form.fullName.trim().length < 2) return setError(t('validation.fullName'))
+    setBusy(true)
+    try {
+      if (mode === 'signin') await auth.signIn(form.email.trim(), form.password)
+      else {
+        const { needsConfirmation } = await auth.signUp({ email: form.email.trim(), password: form.password, fullName: form.fullName.trim() })
+        if (needsConfirmation) setSent(true)
+      }
+    } catch (err) {
+      setError(translateError(err.message))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="mx-auto grid max-w-[1400px] gap-12 px-5 py-14 sm:px-10 lg:grid-cols-[1fr_1.1fr] lg:items-center">
+      <div className="relative hidden lg:block">
+        <Img src="bwCapTee" alt={t('login.altPortrait')} w={900} className="aspect-[4/5] w-[78%]" />
+        <Img src="beigeCargoTeal" alt={t('login.altCargo')} w={500} className="absolute -bottom-8 end-0 aspect-[3/4] w-[44%] border-[6px] border-bone" />
+      </div>
+
+      <div className="mx-auto w-full max-w-md">
+        <Eyebrow><span className="h-px w-8 bg-current" />{mode === 'signin' ? t('login.welcomeBack') : t('login.join')}</Eyebrow>
+        <h1 className="display mt-5 text-7xl sm:text-8xl">{mode === 'signin' ? t('nav.signIn') : t('auth.createAccount')}</h1>
+        <p className="mt-4 text-sm text-ash">{t('login.intro')}</p>
+
+        {(mode === 'forgot' || mode === 'reset') ? (
+          <div className="mt-8">
+            <h2 className="eyebrow text-ink">{mode === 'forgot' ? t('login.forgotTitle') : t('login.resetTitle')}</h2>
+            {mode === 'reset' && !auth.loading && !auth.user ? (
+              <div className="mt-4 space-y-4 text-sm">
+                <p className="text-clay" role="alert">{t('login.resetExpired')}</p>
+                <button onClick={() => { setMode('forgot'); setError('') }} className="btn-outline">{t('login.sendAgain')}</button>
+              </div>
+            ) : notice && mode === 'forgot' ? (
+              <div className="mt-4 border border-teal/40 bg-teal-soft/40 p-6 text-sm" role="status">
+                <MailCheck className="h-6 w-6 text-teal" />
+                <p className="mt-3">{notice}</p>
+                <button onClick={() => { setMode('signin'); setNotice('') }} className="btn-outline mt-5">{t('login.backToSignIn')}</button>
+              </div>
+            ) : (
+              <form onSubmit={mode === 'forgot' ? requestReset : saveNewPassword} noValidate className="mt-4 space-y-5">
+                <p className="text-sm text-ash">{mode === 'forgot' ? t('login.forgotIntro') : t('login.resetIntro')}</p>
+                {mode === 'forgot' ? (
+                  <div>
+                    <label htmlFor="reset-email" className="label">{t('fields.email')}</label>
+                    <input id="reset-email" type="email" value={form.email} onChange={set('email')} autoComplete="email" className="field" />
+                  </div>
+                ) : (
+                  <>
+                    <div>
+                      <label htmlFor="new-password" className="label">{t('login.newPassword')}</label>
+                      <input id="new-password" type="password" value={form.password} onChange={set('password')} autoComplete="new-password" className="field" />
+                    </div>
+                    <div>
+                      <label htmlFor="confirm-password" className="label">{t('login.confirmPassword')}</label>
+                      <input id="confirm-password" type="password" value={form.confirm} onChange={set('confirm')} autoComplete="new-password" className="field" />
+                    </div>
+                  </>
+                )}
+                {error && <p className="text-sm text-clay" role="alert">{error}</p>}
+                <button type="submit" disabled={busy} className="btn-dark w-full">
+                  {busy ? t('common.pleaseWait') : mode === 'forgot' ? t('login.sendLink') : t('login.savePassword')} <ArrowRight className="h-4 w-4" />
+                </button>
+                {mode === 'forgot' && <button type="button" onClick={() => { setMode('signin'); setError('') }} className="text-xs uppercase tracking-[0.14em] text-ash underline-offset-4 hover:text-ink hover:underline">{t('login.backToSignIn')}</button>}
+              </form>
+            )}
+          </div>
+        ) : (<>
+        <div className="mt-8 grid grid-cols-2 border border-ink/15" role="tablist">
+          {[['signin', t('nav.signIn')], ['signup', t('auth.createAccount')]].map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={mode === k} onClick={() => { setMode(k); setError(''); setSent(false) }} className={cx('py-3 text-[0.68rem] font-semibold uppercase tracking-[0.18em]', mode === k ? 'bg-ink text-bone' : 'text-ash hover:text-ink')}>
+              {l}
+            </button>
+          ))}
+        </div>
+
+        {sent ? (
+          <div className="mt-8 border border-teal/40 bg-teal-soft/40 p-6 text-sm">
+            <MailCheck className="h-6 w-6 text-teal" />
+            <p className="mt-3 font-semibold">{t('login.checkInbox')}</p>
+            <p className="mt-1 text-ash">{t('login.sentTo')} <span className="text-ink" dir="ltr">{form.email}</span>. {t('login.openLink')}</p>
+            <button onClick={() => { setMode('signin'); setSent(false) }} className="btn-outline mt-5">{t('login.backToSignIn')}</button>
+          </div>
+        ) : (
+          <form onSubmit={submit} noValidate className="mt-8 space-y-5">
+            {mode === 'signup' && (
+              <div>
+                <label htmlFor="fullName" className="label">{t('fields.fullName')}</label>
+                <input id="fullName" value={form.fullName} onChange={set('fullName')} autoComplete="name" className="field" />
+              </div>
+            )}
+            <div>
+              <label htmlFor="email" className="label">{t('fields.email')}</label>
+              <input id="email" type="email" value={form.email} onChange={set('email')} autoComplete="email" className="field" />
+            </div>
+            <div>
+              <label htmlFor="password" className="label">{t('fields.password')}</label>
+              <input id="password" type="password" value={form.password} onChange={set('password')} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} className="field" />
+            </div>
+            {notice && mode === 'signin' && <p className="text-sm text-teal" role="status">{notice}</p>}
+            {error && <p className="text-sm text-clay" role="alert">{error}</p>}
+            <button type="submit" disabled={busy} className="btn-dark w-full">
+              {busy ? t('common.pleaseWait') : mode === 'signin' ? t('nav.signIn') : t('auth.createAccount')} <ArrowRight className="h-4 w-4" />
+            </button>
+            {mode === 'signin' && (
+              <button type="button" onClick={() => { setMode('forgot'); setError(''); setNotice('') }} className="text-xs uppercase tracking-[0.14em] text-ash underline-offset-4 hover:text-ink hover:underline">
+                {t('login.forgot')}
+              </button>
+            )}
+          </form>
+        )}
+        </>)}
+        <p className="mt-6 text-xs text-stone">{t('login.partnersToo')}</p>
+      </div>
+    </div>
+  )
+}

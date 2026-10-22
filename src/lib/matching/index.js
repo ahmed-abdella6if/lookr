@@ -1,0 +1,6 @@
+export * from './engine.js'
+export { buildConfig, validateSettingsInput } from './config.js'
+export { resolveColor, colorCompatibility } from './color.js'
+export { explainRecommendation, factorChips } from './explain.js'
+export * as defaults from './defaults.js'
+export { candidatePriorities, latestOnly, loadCandidatePool, preferredColorKeys, withFreshStock } from './candidates.js'

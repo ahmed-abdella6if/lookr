@@ -65,19 +65,32 @@ export function AuthProvider({ children }) {
   // An identifier with "@" is an email (Supabase Auth directly). Anything else is a username:
   // the username-login Edge Function resolves it server-side and returns only the session,
   // so the browser never learns which email a username belongs to.
+  // Resolves with the account's roles (loaded before returning) so the login page can send
+  // admins and brand owners straight to their dashboard.
   const signIn = useCallback(async (identifier, password) => {
+    let user
     if (isEmailIdentifier(identifier)) {
-      const { error } = await supabase.auth.signInWithPassword({ email: identifier, password })
+      const { data, error } = await supabase.auth.signInWithPassword({ email: identifier, password })
       if (error) throw new Error(error.message)
-      return
+      user = data.user
+    } else {
+      const { data, error } = await supabase.functions.invoke('username-login', { body: { username: identifier, password } })
+      if (error) {
+        const body = await error.context?.json?.().catch(() => null)
+        throw new Error(body?.error ?? error.message)
+      }
+      const { data: s, error: sessionError } = await supabase.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token })
+      if (sessionError) throw new Error(sessionError.message)
+      user = s.user
     }
-    const { data, error } = await supabase.functions.invoke('username-login', { body: { username: identifier, password } })
-    if (error) {
-      const body = await error.context?.json?.().catch(() => null)
-      throw new Error(body?.error ?? error.message)
+    try {
+      const { profile: p, memberships: m } = await api.fetchProfile(user.id)
+      setProfile(p)
+      setMemberships(m ?? [])
+      return { isAdmin: p?.role === 'admin', isBrandMember: (m ?? []).length > 0 }
+    } catch {
+      return { isAdmin: false, isBrandMember: false }
     }
-    const { error: sessionError } = await supabase.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token })
-    if (sessionError) throw new Error(sessionError.message)
   }, [])
 
   const signUp = useCallback(async ({ email, password, fullName, username }) => {

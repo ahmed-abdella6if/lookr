@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, PackageSearch, Store } from 'lucide-react'
 import Img from '../components/Img.jsx'
 import ProductCard from '../components/ProductCard.jsx'
-import BrandWordmark from '../components/BrandWordmark.jsx'
+import BrandWordmark, { BrandLogo } from '../components/BrandWordmark.jsx'
 import RateOnGoogle from '../components/RateOnGoogle.jsx'
 import { EmptyState, Eyebrow, PageLoader } from '../components/ui.jsx'
 import { useStore } from '../store/StoreContext.jsx'
@@ -46,19 +46,25 @@ export default function BrandStore() {
           </Link>
         </div>
         <div className="mx-auto mt-6 grid max-w-[1400px] grid-cols-12 gap-x-6 px-5 sm:px-10">
-          <div className="relative col-span-12 lg:col-span-8">
+          <div className="relative col-span-12 self-start lg:col-span-8">
             <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[16/11]" style={{ background: brand.accent }}>
               <Img src={brand.campaign} alt={brand.campaignAlt} w={1600} eager className="absolute inset-0" />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
               <span className="eyebrow absolute end-4 top-4 bg-bone px-2 py-1 text-[0.58rem]">{t('store.campaign')}</span>
             </div>
-            <BrandWordmark
-              brand={brand}
-              size="text-[16vw] sm:text-[11vw] lg:text-[8.5rem]"
-              className="absolute -bottom-6 start-4 z-10 text-bone mix-blend-difference sm:start-8 lg:-bottom-10"
-            />
+            {brand.logoUpload ? (
+              // an uploaded logo sits on a large tile overlapping the campaign photo
+              <BrandLogo brand={brand} tile="h-24 w-24 rounded-2xl p-2 sm:h-32 sm:w-32 sm:p-3" className="absolute -bottom-10 start-4 z-10 shadow-xl ring-4 ring-bone sm:start-8 lg:-bottom-12" />
+            ) : (
+              <BrandWordmark
+                brand={brand}
+                size="text-[16vw] sm:text-[11vw] lg:text-[8.5rem]"
+                className="absolute -bottom-6 start-4 z-10 text-bone mix-blend-difference sm:start-8 lg:-bottom-10"
+              />
+            )}
           </div>
-          <div className="relative col-span-12 mt-16 flex flex-col lg:col-span-4 lg:mt-0">
+          <div className={cx('relative col-span-12 flex flex-col lg:col-span-4 lg:mt-0', brand.logoUpload ? 'mt-14' : 'mt-16')}>
+            {brand.logoUpload && <h1 className="display mb-4 text-5xl sm:text-6xl">{brand.name}</h1>}
             <Eyebrow>{brand.tagline} · {t('store.est', { year: brand.founded })} · {brand.city}</Eyebrow>
             <p className="mt-6 font-serif text-3xl leading-tight text-ink sm:text-4xl">“{brand.description.split('.')[0]}.”</p>
             <p className="mt-6 text-sm leading-relaxed text-ash">{brand.description.split('.').slice(1).join('.').trim()}</p>

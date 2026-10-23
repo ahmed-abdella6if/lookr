@@ -68,6 +68,7 @@ export default {
     shareFailed: "Couldn't share the link",
   },
   nav: {
+    dashboard: 'Dashboard',
     adminDashboard: 'Admin dashboard',
     shop: 'Shop',
     brands: 'Brands',
@@ -389,7 +390,7 @@ export default {
       nothingOrderable: 'Nothing from {brand} can be ordered right now — the items above are sold out.',
     },
     soldOutLine: "Sold out — won't be included in the WhatsApp message.",
-    overStockLine: ({ n }) => `Only ${n} left — lower the quantity to send this order.`,
+    overStockLine: 'Not enough available — lower the quantity to send this order.',
     itemCount: 'Items selected',
     brandCount: 'Brands',
     estimate: 'Estimated total',
@@ -460,6 +461,10 @@ export default {
   },
 
   validation: {
+    fit: 'Choose a fit.',
+    material: 'Enter the material.',
+    availability: 'Choose Available or Sold out.',
+    addColour: 'Add at least one colour.',
     identifier: 'Enter your email or username.',
     username: 'Usernames are 3–30 letters, numbers, dots or underscores, starting and ending with a letter or number.',
     coverImage: 'Upload a cover photo for your store.',
@@ -677,7 +682,7 @@ export default {
     },
   },
 
-  dash: { backToStore: 'Back to LOOKR storefront', storefront: 'Storefront' },
+  dash: { backToStore: 'Back to LOOKR storefront', storefront: 'Storefront', viewStore: 'View store' },
 
   admin: {
     reviewMissing: 'Not set — no review button',
@@ -983,6 +988,21 @@ export default {
   },
 
   form: {
+    availability: 'Availability',
+    availableOpt: 'Available',
+    soldOutOpt: 'Sold out',
+    colourPhotos: 'Photos of this colour',
+    makeMain: 'Make {name} the main colour',
+    makeMainPhoto: 'Use as main photo',
+    allRequired: 'Fill in every field. Nothing is filled in for you.',
+    stepDetails: 'Product details',
+    stepSizes: 'Sizes',
+    stepColours: 'Colours & photos',
+    chooseCategory: 'Choose a category',
+    chooseStyle: 'Choose a style',
+    chooseFit: 'Choose a fit',
+    chooseCategoryFirst: 'Choose a category first to see its sizes.',
+    tapColour: 'Tap each colour you sell. For every colour, upload its photos and say if it is available.',
     noImageYet: 'No photo yet — upload your product photo',
     fitNotSet: 'Not specified',
     name: 'Product name',

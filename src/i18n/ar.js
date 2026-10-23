@@ -82,6 +82,7 @@ export default {
     shareFailed: 'تعذّرت مشاركة الرابط',
   },
   nav: {
+    dashboard: 'لوحة التحكم',
     adminDashboard: 'لوحة الإدارة',
     shop: 'تسوّق',
     brands: 'العلامات',
@@ -403,7 +404,7 @@ export default {
       nothingOrderable: 'لا يمكن طلب أي منتج من {brand} الآن — المنتجات أعلاه نفدت.',
     },
     soldOutLine: 'نفدت الكمية — لن تُضاف إلى رسالة واتساب.',
-    overStockLine: ({ n }) => `متبقٍ ${n} فقط — قلّل الكمية لإرسال الطلب.`,
+    overStockLine: 'الكمية غير متوفرة — قلّل الكمية لإرسال هذا الطلب.',
     itemCount: 'المنتجات المختارة',
     brandCount: 'العلامات',
     estimate: 'الإجمالي التقريبي',
@@ -474,6 +475,10 @@ export default {
   },
 
   validation: {
+    fit: 'اختر القَصّة.',
+    material: 'أدخل الخامة.',
+    availability: 'اختر متوفر أو نفد.',
+    addColour: 'أضف لونًا واحدًا على الأقل.',
     identifier: 'أدخل بريدك الإلكتروني أو اسم المستخدم.',
     username: 'اسم المستخدم من 3 إلى 30 حرفًا أو رقمًا أو نقطة أو شرطة سفلية، ويبدأ وينتهي بحرف أو رقم.',
     coverImage: 'ارفع صورة غلاف لمتجرك.',
@@ -691,7 +696,7 @@ export default {
     },
   },
 
-  dash: { backToStore: 'العودة إلى متجر LOOKR', storefront: 'المتجر' },
+  dash: { backToStore: 'العودة إلى متجر LOOKR', storefront: 'المتجر', viewStore: 'عرض المتجر' },
 
   admin: {
     reviewMissing: 'غير مُضاف — لا يظهر زر التقييم',
@@ -997,6 +1002,21 @@ export default {
   },
 
   form: {
+    availability: 'التوفر',
+    availableOpt: 'متوفر',
+    soldOutOpt: 'نفد',
+    colourPhotos: 'صور هذا اللون',
+    makeMain: 'اجعل {name} اللون الأساسي',
+    makeMainPhoto: 'استخدمها كصورة أساسية',
+    allRequired: 'املأ كل الحقول. لا يتم ملء أي شيء تلقائيًا.',
+    stepDetails: 'تفاصيل المنتج',
+    stepSizes: 'المقاسات',
+    stepColours: 'الألوان والصور',
+    chooseCategory: 'اختر الفئة',
+    chooseStyle: 'اختر الأسلوب',
+    chooseFit: 'اختر القَصّة',
+    chooseCategoryFirst: 'اختر الفئة أولًا لتظهر مقاساتها.',
+    tapColour: 'اضغط على كل لون تبيعه. لكل لون ارفع صوره وحدد إن كان متوفرًا.',
     noImageYet: 'لا توجد صورة بعد — ارفع صورة منتجك',
     fitNotSet: 'غير محدد',
     name: 'اسم المنتج',

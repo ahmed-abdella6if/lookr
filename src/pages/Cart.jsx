@@ -24,7 +24,7 @@ function CartLine({ l, brandName }) {
         </p>
         <p className="mt-1 text-sm text-ash sm:hidden">{formatEGP(p.price)}</p>
         {l.soldOut && <p className="mt-2 text-xs text-clay" role="status">{t('cart.soldOutLine')}</p>}
-        {l.overStock && <p className="mt-2 text-xs text-clay" role="status">{t('cart.overStockLine', { n: l.stock })}</p>}
+        {l.overStock && <p className="mt-2 text-xs text-clay" role="status">{t('cart.overStockLine')}</p>}
         <div className="mt-auto flex flex-wrap items-center gap-4 pt-4">
           {!l.soldOut && <QtyStepper value={l.qty} onChange={(q) => updateQty(l.key, Math.min(q, l.maxQty))} max={l.maxQty} />}
           <button onClick={() => { removeFromCart(l.key); notify(t('toast.removed', { name: p.name })) }} className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-ash hover:text-ink">

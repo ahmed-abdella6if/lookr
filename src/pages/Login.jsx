@@ -92,7 +92,11 @@ export default function Login() {
     if (mode === 'signup' && form.fullName.trim().length < 2) return setError(t('validation.fullName'))
     setBusy(true)
     try {
-      if (mode === 'signin') await auth.signIn(form.email.trim(), form.password)
+      if (mode === 'signin') {
+        const roles = await auth.signIn(form.email.trim(), form.password)
+        // admins and brand owners land on their dashboard (unless a page asked to come back)
+        navigate(redirect || (roles.isAdmin ? '/admin' : roles.isBrandMember ? '/brand-dashboard' : '/account'), { replace: true })
+      }
       else {
         const { needsConfirmation } = await auth.signUp({ email: form.email.trim(), password: form.password, fullName: form.fullName.trim(), username: form.username.trim() })
         if (needsConfirmation) setSent(true)

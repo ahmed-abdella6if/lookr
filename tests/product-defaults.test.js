@@ -1,26 +1,51 @@
 // Add Product starts empty (no preselected business values, no sample image);
 // Edit Product keeps the existing values and real images; brands without a cover get no stock photo.
 import { describe, expect, it } from 'vitest'
-import { emptyProduct, fromFormState, toFormState } from '../src/pages/brand/ProductForm.jsx'
+import { AVAILABLE_STOCK, emptyProduct, fromFormState, stockFor, toFormState } from '../src/pages/brand/ProductForm.jsx'
 import { rowToBrand } from '../src/services/mappers.js'
 
 describe('Add Product defaults', () => {
   it('every business field starts empty', () => {
     expect(emptyProduct()).toEqual({
       name: '', price: '', description: '', category: '', colors: [], sizes: [], style: '', fit: '',
-      stock: '', material: '', imageSrc: '', imageKind: '', variants: [],
+      stock: '', available: '', material: '', imageSrc: '', imageKind: '', variants: [],
     })
   })
   it('ignores the brand: no style is inherited silently', () => {
     expect(emptyProduct({ style: 'minimal' }).style).toBe('')
   })
-  it('an optional fit left empty is saved as empty, not as "regular"', () => {
-    const f = { ...emptyProduct(), name: 'Tee', price: '900', description: 'x', category: 'tshirts', style: 'minimal', colors: ['black'], sizes: ['M'], stock: '4', imageSrc: 'https://example.test/own.jpg', imageKind: 'model' }
+  it('nothing is chosen for the owner: no fit, no availability', () => {
+    const f = { ...emptyProduct(), name: 'Tee', price: '900', description: 'x', category: 'tshirts', style: 'minimal', colors: ['black'], sizes: ['M'], available: 'yes', imageSrc: 'https://example.test/own.jpg', imageKind: 'model' }
     const out = fromFormState(f)
     expect(out.fit).toBeNull()
     expect(out.tags).toEqual([])
-    expect(out.stock).toBe(4)
     expect(out.images[0].src).toBe('https://example.test/own.jpg')
+  })
+})
+
+describe('Available / Sold out instead of a stock number', () => {
+  it('available is saved as in stock, sold out as zero', () => {
+    expect(stockFor('yes', '')).toBe(AVAILABLE_STOCK)
+    expect(stockFor('no', 40)).toBe(0)
+  })
+  it('an existing stock count is kept while the piece stays available', () => {
+    expect(stockFor('yes', 7)).toBe(7)
+  })
+  it('each colour is saved with its own availability', () => {
+    const f = { ...emptyProduct(), name: 'Tee', price: '900', description: 'x', category: 'tshirts', style: 'minimal', fit: 'boxy', sizes: ['M'], material: 'Cotton',
+      variants: [
+        { id: 'a', colorKey: 'black', name: 'Black', hex: '#111', stock: '', available: 'yes', images: [{ src: 'https://cdn.test/a.jpg', kind: 'detail', alt: '' }] },
+        { id: 'b', colorKey: 'white', name: 'White', hex: '#fff', stock: '', available: 'no', images: [{ src: 'https://cdn.test/b.jpg', kind: 'detail', alt: '' }] },
+      ] }
+    const out = fromFormState(f)
+    expect(out.variants.map((v) => [v.colorKey, v.stock])).toEqual([['black', AVAILABLE_STOCK], ['white', 0]])
+    expect(out.variants.some((v) => 'available' in v)).toBe(false) // form-only field, never saved
+    expect(out.stock).toBe(AVAILABLE_STOCK)
+  })
+  it('editing shows what is in stock as Available and the rest as Sold out', () => {
+    const f = toFormState({ name: 'x', price: 1, description: 'x', category: 'tshirts', colors: ['black'], sizes: ['M'], style: 'minimal', stock: 0, images: [],
+      variants: [{ id: 'a', colorKey: 'black', name: 'Black', hex: '#111', stock: 3, images: [] }, { id: 'b', colorKey: 'white', name: 'White', hex: '#fff', stock: 0, images: [] }] })
+    expect(f.variants.map((v) => v.available)).toEqual(['yes', 'no'])
   })
 })
 

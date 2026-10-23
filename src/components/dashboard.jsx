@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { ArrowUpRight, LogOut, X } from 'lucide-react'
+import { LogOut, Store, X } from 'lucide-react'
 import Logo from './Logo.jsx'
 import { cx } from '../lib/format.js'
 import { useAuth } from '../store/AuthContext.jsx'
@@ -50,7 +50,9 @@ export function DashboardShell({ title, badge, nav, base, children, sidebarFoote
           <div className="flex items-center gap-3">
             {topRight}
             <LanguageSwitcher className="inline-flex lg:hidden" />
-            <Link to="/" className="eyebrow hidden items-center gap-1.5 text-ash hover:text-ink sm:flex">{t('dash.storefront')} <ArrowUpRight className="h-3.5 w-3.5" /></Link>
+            <Link to="/" aria-label={t('dash.viewStore')} className="inline-flex shrink-0 items-center gap-1.5 border border-ink px-2.5 py-2 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:bg-ink hover:text-bone sm:px-3">
+              <Store className="h-4 w-4 sm:h-3.5 sm:w-3.5" /> <span className="hidden sm:inline">{t('dash.viewStore')}</span>
+            </Link>
           </div>
         </header>
         <main className="p-5 sm:p-8">{children}</main>

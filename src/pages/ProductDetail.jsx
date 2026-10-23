@@ -243,7 +243,6 @@ export default function ProductDetail() {
               <ShoppingBag className="h-4 w-4" /> {soldOut ? t('product.soldOut') : t('product.addToBagPrice', { price: formatEGP(product.price * qty) })}
             </button>
           </div>
-          {!soldOut && stock <= 5 && <p className="mt-3 text-xs text-clay">{t('product.onlyLeftFrom', { n: stock, brand: brand.name })}</p>}
           </div>
 
           {fitSection !== 'absent' && (

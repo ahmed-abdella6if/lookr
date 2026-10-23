@@ -28,7 +28,6 @@ export default function ProductCard({ product, variant = 'auto', index = 0, aspe
     <div className="pointer-events-none absolute start-3 top-3 z-20 flex flex-col items-start gap-1.5">
       {product.isNew && <span className="eyebrow bg-ink px-2 py-1 text-[0.58rem] text-bone">{t('product.newArrival')}</span>}
       {soldOut && <span className="eyebrow bg-bone px-2 py-1 text-[0.58rem] text-ink">{t('product.soldOut')}</span>}
-      {!soldOut && product.stock <= 5 && <span className="eyebrow bg-bone/90 px-2 py-1 text-[0.58rem] text-clay">{t('product.onlyLeft', { n: product.stock })}</span>}
     </div>
   )
 

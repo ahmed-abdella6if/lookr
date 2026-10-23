@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, Search, ShoppingBag, User, X, ArrowRight } from 'lucide-react'
+import { Menu, Search, ShoppingBag, User, X, ArrowRight, LayoutDashboard } from 'lucide-react'
 import Logo from './Logo.jsx'
 import LanguageSwitcher from './LanguageSwitcher.jsx'
 import { useStore } from '../store/StoreContext.jsx'
@@ -167,6 +167,12 @@ export default function Header() {
               <Link to="/account" className="relative hidden p-2 text-ink/80 hover:text-ink sm:block" aria-label={auth.user ? `${t('nav.account')} (${auth.user.email})` : t('nav.account')}>
                 <User className="h-[1.15rem] w-[1.15rem]" />
                 {auth.user && <span className="absolute end-1 top-1 h-1.5 w-1.5 bg-teal" aria-hidden="true" />}
+              </Link>
+            )}
+            {dashboards.length > 0 && (
+              // on phones and tablets the dashboard is one tap away, not hidden in the menu
+              <Link to={dashboards[dashboards.length - 1].to} className="flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1.5 text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-bone lg:hidden" aria-label={t(dashboards[dashboards.length - 1].key)}>
+                <LayoutDashboard className="h-4 w-4" /> <span className="hidden min-[400px]:inline">{t('nav.dashboard')}</span>
               </Link>
             )}
             <Link to="/cart" className="relative p-2 text-ink/80 hover:text-ink" aria-label={t('nav.bagItems', { n: cartCount })}>

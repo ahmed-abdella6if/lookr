@@ -15,15 +15,8 @@ import { translateError } from '../i18n/errors.js'
 import { brandCategoryLabel } from '../data/taxonomy.js'
 
 const CATEGORIES = ['Streetwear', 'Contemporary', 'Minimal', 'Utility', 'Experimental', 'Knitwear', 'Outerwear', 'Accessories']
-const MOCK_IMAGES = [
-  { key: 'duoEditorial', label: 'partner.img.studio' },
-  { key: 'trenchWoman', label: 'partner.img.outerwear' },
-  { key: 'bwHood', label: 'partner.img.street' },
-  { key: 'knitStack', label: 'partner.img.knitwear' },
-  { key: 'whiteSuitBW', label: 'partner.img.editorial' },
-]
 
-const EMPTY = { name: '', description: '', contactName: '', email: '', phone: '', whatsapp: '', googleReviewUrl: '', category: '', website: '', city: '', imageKey: 'duoEditorial', logoFile: '' }
+const EMPTY = { name: '', description: '', contactName: '', email: '', phone: '', whatsapp: '', googleReviewUrl: '', category: '', website: '', city: '', coverFile: '', logoFile: '' }
 
 export default function BecomePartner() {
   const { submitApplication, brands } = useStore()
@@ -42,12 +35,14 @@ export default function BecomePartner() {
   }, [auth.profile])
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
-  const onFile = (e) => {
+  // the brand's own images only: a required cover photo and an optional logo
+  const onFile = (field) => (e) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (file.size > 1.5 * 1024 * 1024) return setErrors({ ...errors, logoFile: t('validation.imageSize') })
+    if (!file.type.startsWith('image/')) return setErrors({ ...errors, [field]: t('validation.imageType') })
+    if (file.size > 1.5 * 1024 * 1024) return setErrors({ ...errors, [field]: t('validation.imageSize') })
     const reader = new FileReader()
-    reader.onload = () => { setForm((f) => ({ ...f, logoFile: reader.result })); setErrors((er) => ({ ...er, logoFile: undefined })) }
+    reader.onload = () => { setForm((f) => ({ ...f, [field]: reader.result })); setErrors((er) => ({ ...er, [field]: undefined })) }
     reader.readAsDataURL(file)
   }
 
@@ -62,6 +57,7 @@ export default function BecomePartner() {
     if (!normalizeWhatsApp(form.whatsapp)) er.whatsapp = t('validation.whatsapp')
     if (form.googleReviewUrl.trim() && !normalizeGoogleReviewUrl(form.googleReviewUrl)) er.googleReviewUrl = t('validation.googleReview')
     if (!form.category) er.category = t('validation.category')
+    if (!form.coverFile) er.coverFile = t('validation.coverImage')
     setErrors(er)
     if (Object.keys(er).length) return
     setBusy(true)
@@ -168,28 +164,30 @@ export default function BecomePartner() {
               {err('description')}
             </div>
 
-            <div className="sm:col-span-2">
-              <span className="label">{t('partner.logoOrImage')}</span>
-              <div className="grid gap-3 sm:grid-cols-[auto_1fr]">
-                <label className={cx('flex h-28 w-full cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-ink/30 px-6 text-xs text-ash hover:border-ink sm:w-40', form.logoFile && 'border-solid border-ink')}>
-                  {form.logoFile ? (
-                    <img src={form.logoFile} alt={t('partner.logoPreview')} className="h-full w-full object-contain p-2" />
-                  ) : (
-                    <><Upload className="h-5 w-5" /> {t('partner.uploadLogo')}</>
-                  )}
-                  <input type="file" accept="image/*" onChange={onFile} className="sr-only" />
-                </label>
-                <div>
-                  <p className="mb-2 text-xs text-stone">{t('partner.orPick')}</p>
-                  <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label={t('partner.demoImage')}>
-                    {MOCK_IMAGES.map((m) => (
-                      <button key={m.key} type="button" role="radio" aria-checked={form.imageKey === m.key} aria-label={t(m.label)} onClick={() => setForm({ ...form, imageKey: m.key })} className={cx('relative aspect-square', form.imageKey === m.key ? 'ring-2 ring-ink ring-offset-2 ring-offset-bone' : 'opacity-60 hover:opacity-100')}>
-                        <Img src={m.key} alt="" w={160} className="absolute inset-0" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            <div>
+              <span className="label">{t('partner.coverImage')}</span>
+              <label className={cx('flex aspect-[16/10] w-full cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-ink/30 px-6 text-center text-xs text-ash hover:border-ink', form.coverFile && 'border-solid border-ink', errors.coverFile && 'border-clay')}>
+                {form.coverFile ? (
+                  <img src={form.coverFile} alt={t('partner.coverPreview')} className="h-full w-full object-cover" />
+                ) : (
+                  <><Upload className="h-5 w-5" /> {t('partner.uploadCover')}</>
+                )}
+                <input type="file" accept="image/*" onChange={onFile('coverFile')} className="sr-only" aria-invalid={!!errors.coverFile} />
+              </label>
+              <p className="mt-1.5 text-xs text-stone">{t('partner.coverHint')}</p>
+              {err('coverFile')}
+            </div>
+            <div>
+              <span className="label">{t('partner.logo')} <span className="normal-case tracking-normal text-stone">({t('common.optional')})</span></span>
+              <label className={cx('flex aspect-[16/10] w-full cursor-pointer flex-col items-center justify-center gap-2 border border-dashed border-ink/30 px-6 text-center text-xs text-ash hover:border-ink', form.logoFile && 'border-solid border-ink')}>
+                {form.logoFile ? (
+                  <img src={form.logoFile} alt={t('partner.logoPreview')} className="h-full w-full object-contain p-2" />
+                ) : (
+                  <><Upload className="h-5 w-5" /> {t('partner.uploadLogo')}</>
+                )}
+                <input type="file" accept="image/*" onChange={onFile('logoFile')} className="sr-only" />
+              </label>
+              <p className="mt-1.5 text-xs text-stone">{t('partner.logoHint')}</p>
               {err('logoFile')}
             </div>
 

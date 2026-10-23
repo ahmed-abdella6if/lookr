@@ -6,6 +6,7 @@ import LanguageSwitcher from './LanguageSwitcher.jsx'
 import { useStore } from '../store/StoreContext.jsx'
 import { useAuth } from '../store/AuthContext.jsx'
 import { cx } from '../lib/format.js'
+import { dashboardLinks } from '../lib/dashboardLinks.js'
 import { t } from '../i18n/core.js'
 
 const NAV = [
@@ -72,8 +73,7 @@ export default function Header() {
   const { cartCount } = useStore()
   const auth = useAuth()
   const signedOut = auth.enabled && !auth.loading && !auth.user
-  const showAdmin = !auth.enabled || auth.isAdmin
-  const showBrand = !auth.enabled || auth.isBrandMember || auth.isAdmin
+  const dashboards = dashboardLinks(auth)
   const [menu, setMenu] = useState(false)
   const [search, setSearch] = useState(false)
   const [bump, setBump] = useState(false)
@@ -133,13 +133,30 @@ export default function Header() {
           </Link>
 
           <div className="flex items-center justify-end gap-1 sm:gap-2">
-            <NavLink
-              to="/become-a-partner"
-              className="me-2 hidden border border-ink px-3.5 py-2 text-[0.66rem] font-semibold uppercase tracking-[0.2em] transition-colors hover:bg-ink hover:text-bone xl:inline-block"
-            >
-              {t('nav.forBrands')}
-            </NavLink>
-            <span className="me-1 hidden h-5 w-px bg-ink/15 xl:block" aria-hidden="true" />
+            {dashboards.length ? (
+              dashboards.map((d, i) => (
+                <NavLink
+                  key={d.to}
+                  to={d.to}
+                  className={({ isActive }) => cx(
+                    'me-2 hidden border border-ink px-3.5 py-2 text-[0.66rem] font-semibold uppercase tracking-[0.2em] transition-colors hover:bg-ink hover:text-bone',
+                    // at lg width only one fits: the last one (admin for admins, brand for owners)
+                    i === dashboards.length - 1 ? 'lg:inline-block' : 'xl:inline-block',
+                    isActive && 'bg-ink text-bone',
+                  )}
+                >
+                  {t(d.key)}
+                </NavLink>
+              ))
+            ) : (
+              <NavLink
+                to="/become-a-partner"
+                className="me-2 hidden border border-ink px-3.5 py-2 text-[0.66rem] font-semibold uppercase tracking-[0.2em] transition-colors hover:bg-ink hover:text-bone xl:inline-block"
+              >
+                {t('nav.forBrands')}
+              </NavLink>
+            )}
+            <span className={cx('me-1 hidden h-5 w-px bg-ink/15', dashboards.length ? 'lg:block' : 'xl:block')} aria-hidden="true" />
             <LanguageSwitcher className="hidden sm:inline-flex" />
             <button onClick={() => setSearch(true)} className="p-2 text-ink/80 hover:text-ink" aria-label={t('search.title')}>
               <Search className="h-[1.15rem] w-[1.15rem]" />
@@ -179,6 +196,7 @@ export default function Header() {
             <nav className="flex flex-col px-5 py-6" aria-label={t('nav.mobileMenu')}>
               {[
                 ...NAV.map((n) => ({ to: n.to, label: t(n.key) })),
+                ...dashboards.map((d) => ({ to: d.to, label: t(d.key) })),
                 signedOut ? { to: '/login', label: t('nav.signIn') } : { to: '/account', label: t('nav.account') },
                 { to: '/cart', label: t('nav.bagCount', { n: cartCount }) },
               ].map((n) => (
@@ -191,12 +209,6 @@ export default function Header() {
                 <p className="label">{t('nav.language')}</p>
                 <LanguageSwitcher variant="full" />
               </div>
-              {(showAdmin || showBrand) && (
-                <div className="mt-8 grid grid-cols-2 gap-2 text-xs uppercase tracking-[0.16em] text-ash">
-                  {showAdmin && <Link to="/admin" className="border border-ink/15 px-3 py-2.5 hover:border-ink">{t('nav.admin')}</Link>}
-                  {showBrand && <Link to="/brand-dashboard" className="border border-ink/15 px-3 py-2.5 hover:border-ink">{t('nav.brandDashboard')}</Link>}
-                </div>
-              )}
             </nav>
           </aside>
         </div>

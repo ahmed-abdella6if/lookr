@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import LogoWordmark from './LogoWordmark.jsx'
 
 // Vector redraw of the LOOKR mark: two interlocking teal rings over a geometric wordmark.
 export function LogoMark({ className = 'h-7 w-auto', color = '#4aaeb0' }) {
@@ -28,8 +29,9 @@ export default function Logo({ stacked = false, tone = 'dark', className = '' })
     return (
       <span className={`inline-flex flex-col items-center gap-2 ${className}`}>
         <LogoMark className="h-12 w-auto" />
-        <span className={`font-logo text-3xl font-normal tracking-[0.28em] ${word}`} style={{ color: tone === 'brand' ? '#c69a76' : undefined }}>
-          LOOKR
+        <span className={word} style={{ color: tone === 'brand' ? '#c69a76' : undefined }}>
+          <LogoWordmark className="h-6 w-auto" />
+          <span className="sr-only">LOOKR</span>
         </span>
       </span>
     )
@@ -37,7 +39,10 @@ export default function Logo({ stacked = false, tone = 'dark', className = '' })
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark className="h-6 w-auto sm:h-7" />
-      <span className={`font-logo text-[1.05rem] font-normal tracking-[0.3em] sm:text-lg ${word}`}>LOOKR</span>
+      <span className={word}>
+        <LogoWordmark className="h-3.5 w-auto sm:h-4" />
+        <span className="sr-only">LOOKR</span>
+      </span>
     </span>
   )
 }

@@ -32,7 +32,43 @@ export default {
     demo: 'No online payment — every brand confirms your order',
   },
 
+  outfit: {
+    orOnePiece: 'Or add one piece:',
+    onlyPiece: '{item} only',
+    addThisPiece: 'Add this piece only · {price}',
+    completePiece: 'Choose a size and colour for this piece first.',
+    title: 'Complete the Outfit',
+    subtitle: 'Explore matching pieces from the same brand',
+    slot: { top: 'Top', bottom: 'Bottom' },
+    carousel: 'piece selector',
+    cardLabel: 'Your outfit: top and bottom',
+    position: '{n} of {total}',
+    prev: 'Previous {slot}',
+    next: 'Next {slot}',
+    noTops: '{brand} has no matching tops for this piece yet.',
+    noBottoms: '{brand} has no matching bottoms for this piece yet.',
+    visitBrand: 'Visit {brand}',
+    summaryLabel: 'Outfit summary',
+    fullOutfit: 'Complete outfit',
+    addOutfit: 'Add Outfit to Bag',
+    addPiece: 'Add to Bag',
+    chooseSize: 'Choose a size',
+    chooseColour: 'Choose a colour',
+    colourSoldOut: 'This colour is sold out — choose another',
+    sizeNotChosen: 'Size not chosen',
+    soldOutSwap: 'One piece is sold out — switch it to another option.',
+    completeSelections: 'Choose a size and colour for each piece first.',
+    piecesLabel: 'Piece details',
+    needsAttention: 'needs a choice',
+    inStock: 'In stock',
+    viewPiece: 'View this piece on its own',
+    back: 'Back',
+    share: 'Share',
+    linkCopied: 'Link copied',
+    shareFailed: "Couldn't share the link",
+  },
   nav: {
+    adminDashboard: 'Admin dashboard',
     shop: 'Shop',
     brands: 'Brands',
     newArrivals: 'New Arrivals',
@@ -409,6 +445,7 @@ export default {
   },
 
   fields: {
+    username: 'Username',
     googleReview: 'Google Maps review link',
     googleReviewHint: 'Paste the link to your business listing or review form on Google Maps (in Google Maps: your business → Share, or "Ask for reviews" in your Business Profile). Customers use it to rate you on Google.',
     whatsapp: 'WhatsApp number',
@@ -423,6 +460,13 @@ export default {
   },
 
   validation: {
+    identifier: 'Enter your email or username.',
+    username: 'Usernames are 3–30 letters, numbers, dots or underscores, starting and ending with a letter or number.',
+    coverImage: 'Upload a cover photo for your store.',
+    imageType: 'Choose an image file (JPG, PNG or WebP).',
+    productImage: 'Upload at least one photo of the product.',
+    style: 'Choose a style.',
+    colourBase: 'Choose the base colour for this colour option.',
     googleReview: 'Paste a Google Maps or Google review link, for example https://g.page/r/…/review or https://maps.app.goo.gl/…',
     whatsapp: 'Enter a valid WhatsApp number with country code, e.g. +20 100 123 4567',
     fullName: 'Enter your full name',
@@ -461,6 +505,8 @@ export default {
   },
 
   account: {
+    usernameHint: 'Sign in with this instead of your email. 3–30 letters, numbers, dots or underscores. Leave empty to sign in by email only.',
+    addUsername: 'Add a username to sign in without your email',
     title: 'My account',
     demoProfile: 'demo profile',
     order: 'Order',
@@ -488,6 +534,12 @@ export default {
   },
 
   partner: {
+    coverImage: 'Cover image',
+    uploadCover: 'Upload your cover photo',
+    coverPreview: 'Cover photo preview',
+    coverHint: 'Shown at the top of your LOOKR store and on the brands page. Use your own campaign or product photo (JPG or PNG, up to 1.5 MB).',
+    logo: 'Logo',
+    logoHint: 'Optional. Without a logo, your brand name is shown as a wordmark.',
     eyebrow: 'Become a brand partner',
     titleL1: 'Your label.',
     titleL2: 'Our stage.',
@@ -545,6 +597,9 @@ export default {
   },
 
   login: {
+    emailOrUsername: 'Email or username',
+    emailRecoveryHint: 'Used to confirm your account and to reset your password.',
+    usernameHint: 'Lets you sign in with a username instead of your email. 3–30 letters, numbers, dots or underscores. You can also add one later from your account.',
     forgot: 'Forgot your password?',
     forgotTitle: 'Reset your password',
     forgotIntro: "Enter your account email and we'll send you a link to choose a new password.",
@@ -928,6 +983,8 @@ export default {
   },
 
   form: {
+    noImageYet: 'No photo yet — upload your product photo',
+    fitNotSet: 'Not specified',
     name: 'Product name',
     price: 'Price (EGP)',
     totalStock: 'Total stock',
@@ -1008,6 +1065,10 @@ export default {
   },
 
   errors: {
+    tooManyAttempts: 'Too many sign-in attempts. Please wait a few minutes and try again.',
+    signInUnavailable: 'Sign-in is temporarily unavailable. Please try again, or sign in with your email.',
+    usernameTaken: 'This username is not available. Please choose another.',
+    oneBrand: 'You already manage a brand on LOOKR. Each account can run one brand.',
     googleReviewInvalid: 'Paste a Google Maps or Google review link, for example https://g.page/r/…/review.',
     whatsappInvalid: 'Enter a valid WhatsApp number with country code, e.g. +20 100 123 4567.',
     generic: 'Something went wrong. Please try again.',

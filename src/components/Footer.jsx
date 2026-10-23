@@ -3,6 +3,8 @@ import { ArrowRight } from 'lucide-react'
 import Logo from './Logo.jsx'
 import LanguageSwitcher from './LanguageSwitcher.jsx'
 import { useStore } from '../store/StoreContext.jsx'
+import { useAuth } from '../store/AuthContext.jsx'
+import { dashboardLinks } from '../lib/dashboardLinks.js'
 import { t } from '../i18n/core.js'
 
 const COLS = [
@@ -37,6 +39,9 @@ const COLS = [
 
 export default function Footer() {
   const { notify } = useStore()
+  // the admin shortcut is for admins only; everyone else never sees it
+  const showAdmin = dashboardLinks(useAuth()).some((d) => d.role === 'admin')
+  const cols = COLS.map((c) => ({ ...c, links: c.links.filter(([, to]) => to !== '/admin' || showAdmin) }))
   return (
     <footer className="mt-32 bg-ink text-bone">
       <div className="mx-auto max-w-[1400px] px-5 pt-20 sm:px-10">
@@ -61,7 +66,7 @@ export default function Footer() {
             </div>
           </div>
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
-            {COLS.map((c) => (
+            {cols.map((c) => (
               <div key={c.title}>
                 <h2 className="eyebrow text-bone/40">{t(c.title)}</h2>
                 <ul className="mt-5 space-y-3">

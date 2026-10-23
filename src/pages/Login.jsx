@@ -7,6 +7,7 @@ import { useAuth } from '../store/AuthContext.jsx'
 import { cx } from '../lib/format.js'
 import { t } from '../i18n/core.js'
 import { translateError } from '../i18n/errors.js'
+import { identifierError, isValidUsername } from '../lib/username.js'
 
 export default function Login() {
   const auth = useAuth()
@@ -15,7 +16,7 @@ export default function Login() {
   const redirect = params.get('redirect')
   const initialMode = ['signup', 'forgot', 'reset'].includes(params.get('mode')) ? params.get('mode') : 'signin'
   const [mode, setMode] = useState(initialMode)
-  const [form, setForm] = useState({ fullName: '', email: '', password: '', confirm: '' })
+  const [form, setForm] = useState({ fullName: '', email: '', username: '', password: '', confirm: '' })
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -79,14 +80,21 @@ export default function Login() {
   const submit = async (e) => {
     e.preventDefault()
     setError('')
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) return setError(t('validation.email'))
+    if (mode === 'signin') {
+      // email or username
+      const idError = identifierError(form.email)
+      if (idError) return setError(t(idError))
+    } else {
+      if (!/^\S+@\S+\.\S+$/.test(form.email)) return setError(t('validation.email'))
+      if (form.username.trim() && !isValidUsername(form.username)) return setError(t('validation.username'))
+    }
     if (form.password.length < 6) return setError(t('errors.passwordShort'))
     if (mode === 'signup' && form.fullName.trim().length < 2) return setError(t('validation.fullName'))
     setBusy(true)
     try {
       if (mode === 'signin') await auth.signIn(form.email.trim(), form.password)
       else {
-        const { needsConfirmation } = await auth.signUp({ email: form.email.trim(), password: form.password, fullName: form.fullName.trim() })
+        const { needsConfirmation } = await auth.signUp({ email: form.email.trim(), password: form.password, fullName: form.fullName.trim(), username: form.username.trim() })
         if (needsConfirmation) setSent(true)
       }
     } catch (err) {
@@ -174,10 +182,25 @@ export default function Login() {
                 <input id="fullName" value={form.fullName} onChange={set('fullName')} autoComplete="name" className="field" />
               </div>
             )}
-            <div>
-              <label htmlFor="email" className="label">{t('fields.email')}</label>
-              <input id="email" type="email" value={form.email} onChange={set('email')} autoComplete="email" className="field" />
-            </div>
+            {mode === 'signin' ? (
+              <div>
+                <label htmlFor="email" className="label">{t('login.emailOrUsername')}</label>
+                <input id="email" type="text" value={form.email} onChange={set('email')} autoComplete="username" autoCapitalize="none" spellCheck={false} dir="ltr" className="field" />
+              </div>
+            ) : (
+              <>
+                <div>
+                  <label htmlFor="email" className="label">{t('fields.email')}</label>
+                  <input id="email" type="email" value={form.email} onChange={set('email')} autoComplete="email" className="field" />
+                  <p className="mt-1.5 text-xs text-stone">{t('login.emailRecoveryHint')}</p>
+                </div>
+                <div>
+                  <label htmlFor="username" className="label">{t('fields.username')} <span className="normal-case tracking-normal text-stone">({t('common.optional')})</span></label>
+                  <input id="username" type="text" value={form.username} onChange={set('username')} autoComplete="username" autoCapitalize="none" spellCheck={false} dir="ltr" maxLength={30} className="field" />
+                  <p className="mt-1.5 text-xs text-stone">{t('login.usernameHint')}</p>
+                </div>
+              </>
+            )}
             <div>
               <label htmlFor="password" className="label">{t('fields.password')}</label>
               <input id="password" type="password" value={form.password} onChange={set('password')} autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} className="field" />

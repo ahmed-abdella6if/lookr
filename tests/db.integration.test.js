@@ -213,7 +213,7 @@ describe('brand WhatsApp numbers', () => {
   })
 
   it('brand applications require a valid WhatsApp number and store it normalised', async () => {
-    const app = { name: 'Nile Thread', description: 'Small-batch Egyptian cotton basics, cut in Cairo.', contact_name: 'Mona', email: 'mona@nile.test', category: 'Contemporary' }
+    const app = { name: 'Nile Thread', description: 'Small-batch Egyptian cotton basics, cut in Cairo.', contact_name: 'Mona', email: 'mona@nile.test', category: 'Contemporary', campaign_image: 'https://example.test/cover.jpg' }
     await t.as('authenticated', APPLICANT, async () => {
       await expect(t.rows('select public.submit_brand_application($1)', [app])).rejects.toThrow(/valid WhatsApp/)
       await expect(t.rows('select public.submit_brand_application($1)', [{ ...app, whatsapp: '555' }])).rejects.toThrow(/valid WhatsApp/)
@@ -469,7 +469,7 @@ describe('brand Google review links', () => {
   })
 
   it('applications may include a valid link, reject unsafe ones, and work without one', async () => {
-    const app = { name: 'Delta Knit', description: 'Hand-finished knitwear from the Nile Delta, small runs.', contact_name: 'Sara', email: 'sara@delta.test', category: 'Contemporary', whatsapp: '+20 122 444 5555' }
+    const app = { name: 'Delta Knit', description: 'Hand-finished knitwear from the Nile Delta, small runs.', contact_name: 'Sara', email: 'sara@delta.test', category: 'Contemporary', whatsapp: '+20 122 444 5555', campaign_image: 'https://example.test/cover.jpg' }
     await t.as('authenticated', NEW_APPLICANT, async () => {
       await expect(t.rows('select public.submit_brand_application($1)', [{ ...app, google_review_url: 'javascript:alert(1)' }])).rejects.toThrow(/Google Maps or Google review link/)
       await t.rows('select public.submit_brand_application($1)', [{ ...app, google_review_url: 'maps.app.goo.gl/DELTA789' }])
@@ -568,5 +568,57 @@ describe('launch hardening', () => {
     expect((await t.rows(`select popularity from public.products where slug = 'nl-hardening-probe'`))[0].popularity).toBe(0)
     await t.as('authenticated', ADMIN, () => t.rows(`update public.products set popularity = 42 where slug = 'nl-hardening-probe'`))
     expect((await t.rows(`select popularity from public.products where slug = 'nl-hardening-probe'`))[0].popularity).toBe(42)
+  })
+})
+
+describe('one brand per owner', () => {
+  const SOLO = '00000000-0000-0000-0000-000000000020'
+  const RACER = '00000000-0000-0000-0000-000000000021'
+  const OWNER = '00000000-0000-0000-0000-000000000022' // made a NORTHLINE member below
+  const app = (name) => ({ name, description: 'An independent label applying to LOOKR for the pilot.', contact_name: 'Owner', email: 'owner@brand.test', category: 'Contemporary', whatsapp: '+20 122 555 6666', campaign_image: 'https://example.test/cover.jpg' })
+  beforeAll(async () => { await t.db.exec(`insert into auth.users (id, email) values ('${SOLO}', 'solo@brand.test'), ('${RACER}', 'racer@brand.test'), ('${OWNER}', 'member@northline.test');
+    insert into public.brand_members (brand_id, user_id) select id, '${OWNER}' from public.brands where slug = 'northline'`) })
+
+  it('requires the brand\'s own cover image', async () => {
+    await t.as('authenticated', SOLO, () => expect(t.rows('select public.submit_brand_application($1)', [{ ...app('No Cover Co'), campaign_image: '' }])).rejects.toThrow(/cover photo/))
+  })
+
+  it('blocks a second application while one is pending, approved or suspended; allows reapplying after a rejection', async () => {
+    await t.as('authenticated', SOLO, () => t.rows('select public.submit_brand_application($1)', [app('Solo Studio')]))
+    await t.as('authenticated', SOLO, () => expect(t.rows('select public.submit_brand_application($1)', [app('Solo Second')])).rejects.toThrow(/under review/))
+    const solo = (await t.rows(`select id from public.brands where name = 'SOLO STUDIO'`))[0].id
+    await t.as('authenticated', ADMIN, () => t.rows(`select public.review_brand_application($1, 'approved', null)`, [solo]))
+    await t.as('authenticated', SOLO, () => expect(t.rows('select public.submit_brand_application($1)', [app('Solo Second')])).rejects.toThrow(/already manage a brand/))
+    await t.as('authenticated', ADMIN, () => t.rows(`update public.brands set status = 'suspended' where id = $1`, [solo]))
+    await t.as('authenticated', SOLO, () => expect(t.rows('select public.submit_brand_application($1)', [app('Solo Second')])).rejects.toThrow(/already manage a brand/))
+  })
+
+  it('an existing brand member cannot apply for another brand', async () => {
+    await t.as('authenticated', OWNER, () => expect(t.rows('select public.submit_brand_application($1)', [app('Owner Side Project')])).rejects.toThrow(/already manage a brand/))
+  })
+
+  it('a rejected applicant may apply again', async () => {
+    await t.as('authenticated', RACER, () => t.rows('select public.submit_brand_application($1)', [app('Racer One')]))
+    const r1 = (await t.rows(`select id from public.brands where name = 'RACER ONE'`))[0].id
+    await t.as('authenticated', ADMIN, () => t.rows(`select public.review_brand_application($1, 'rejected', 'Not a fit yet')`, [r1]))
+    await t.as('authenticated', RACER, () => t.rows('select public.submit_brand_application($1)', [app('Racer Two')]))
+    expect((await t.rows(`select count(*)::int n from public.brands where applied_by = $1 and status <> 'rejected'`, [RACER]))[0].n).toBe(1)
+  })
+
+  it('the database itself refuses a second live brand or membership, even bypassing the function', async () => {
+    const solo = (await t.rows(`select id from public.brands where name = 'SOLO STUDIO'`))[0].id
+    await expect(t.rows(`insert into public.brands (slug, name, description, contact_name, email, status, applied_by)
+      values ('solo-sneaky', 'SOLO SNEAKY', 'x', 'x', 'x', 'pending', $1)`, [SOLO])).rejects.toThrow(/brands_one_live_brand_per_applicant/)
+    await expect(t.rows(`insert into public.brand_members (brand_id, user_id) select id, $1 from public.brands where slug = 'studio-form'`, [SOLO])).rejects.toThrow(/brand_members_one_brand_per_user/)
+    expect(solo).toBeTruthy()
+  })
+
+  it('approving an applicant who already belongs to another brand fails explicitly', async () => {
+    // a pending row created outside the application function for someone who is already a NORTHLINE member
+    await t.db.exec(`insert into public.brands (slug, name, description, contact_name, email, status, applied_by)
+      values ('owner-extra', 'OWNER EXTRA', 'x', 'x', 'x', 'pending', '${OWNER}')`)
+    const extra = (await t.rows(`select id from public.brands where slug = 'owner-extra'`))[0].id
+    await t.as('authenticated', ADMIN, () => expect(t.rows(`select public.review_brand_application($1, 'approved', null)`, [extra])).rejects.toThrow(/brand_members_one_brand_per_user/))
+    expect((await t.rows('select count(*)::int n from public.brand_members where user_id = $1', [OWNER]))[0].n).toBe(1)
   })
 })

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { isSupabase, supabase } from '../lib/supabase.js'
 import * as api from '../services/supabaseApi.js'
+import { isEmailIdentifier } from '../lib/username.js'
 
 const AuthContext = createContext(null)
 
@@ -61,16 +62,29 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('focus', onFocus)
   }, [userForRefresh, loadProfile])
 
-  const signIn = useCallback(async (email, password) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) throw new Error(error.message)
+  // An identifier with "@" is an email (Supabase Auth directly). Anything else is a username:
+  // the username-login Edge Function resolves it server-side and returns only the session,
+  // so the browser never learns which email a username belongs to.
+  const signIn = useCallback(async (identifier, password) => {
+    if (isEmailIdentifier(identifier)) {
+      const { error } = await supabase.auth.signInWithPassword({ email: identifier, password })
+      if (error) throw new Error(error.message)
+      return
+    }
+    const { data, error } = await supabase.functions.invoke('username-login', { body: { username: identifier, password } })
+    if (error) {
+      const body = await error.context?.json?.().catch(() => null)
+      throw new Error(body?.error ?? error.message)
+    }
+    const { error: sessionError } = await supabase.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token })
+    if (sessionError) throw new Error(sessionError.message)
   }, [])
 
-  const signUp = useCallback(async ({ email, password, fullName }) => {
+  const signUp = useCallback(async ({ email, password, fullName, username }) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName }, emailRedirectTo: `${window.location.origin}/account` },
+      options: { data: { full_name: fullName, ...(username ? { username } : {}) }, emailRedirectTo: `${window.location.origin}/account` },
     })
     if (error) throw new Error(error.message)
     return { needsConfirmation: !data.session }

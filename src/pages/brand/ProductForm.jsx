@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { ArrowDown, ArrowUp, Plus, Trash2, Upload, X } from 'lucide-react'
 import Img from '../../components/Img.jsx'
 import { CATEGORIES, COLORS, STYLES, categoryLabel, colorLabel, styleLabel } from '../../data/taxonomy.js'
-import { DEMO_IMAGE_LIBRARY } from '../../data/images.js'
 import { cx } from '../../lib/format.js'
 import { t } from '../../i18n/core.js'
 
@@ -32,19 +31,21 @@ const readFiles = (files) =>
     ),
   )
 
-export const emptyProduct = (brand) => ({
+// Every business field starts empty: the owner chooses each value, nothing is preselected,
+// and no sample image is attached (they upload their own photos).
+export const emptyProduct = () => ({
   name: '',
   price: '',
   description: '',
-  category: '', // must be chosen: a silent default saved trousers and shirts as T-shirts (no outfit matches)
-  colors: ['black'],
-  sizes: ['S', 'M', 'L', 'XL'],
-  style: brand?.style ?? 'minimal',
-  fit: 'regular',
-  stock: 20,
+  category: '',
+  colors: [],
+  sizes: [],
+  style: '',
+  fit: '',
+  stock: '',
   material: '',
-  imageSrc: 'blackTeeHanging',
-  imageKind: 'cutout',
+  imageSrc: '',
+  imageKind: '',
   variants: [],
 })
 
@@ -56,10 +57,10 @@ export const toFormState = (p) => ({
   colors: p.colors,
   sizes: p.sizes,
   style: p.style,
-  fit: p.fit ?? 'regular',
+  fit: p.fit ?? '',
   stock: p.stock,
   material: p.material ?? '',
-  imageSrc: (p.variants?.length ? p.sharedImages?.[0]?.src : p.images[0]?.src) ?? p.images[0]?.src ?? 'blackTeeHanging',
+  imageSrc: (p.variants?.length ? p.sharedImages?.[0]?.src : p.images[0]?.src) ?? p.images[0]?.src ?? '',
   imageKind: (p.variants?.length ? p.sharedImages?.[0]?.kind : p.images[0]?.kind) ?? 'detail',
   variants: (p.variants ?? []).map((v) => ({ ...v, images: v.images.map((im) => ({ ...im })) })),
 })
@@ -77,9 +78,9 @@ export const fromFormState = (f, existing) => {
     category: f.category,
     sizes: f.sizes,
     style: f.style,
-    fit: f.fit,
+    fit: f.fit || null, // optional: an empty choice stays empty
     material: f.material.trim() || t('form.materialTbc'),
-    tags: [f.fit],
+    tags: f.fit ? [f.fit] : [],
   }
   if (f.variants.length) {
     const variants = f.variants.map((v) => ({
@@ -156,6 +157,7 @@ function VariantEditor({ v, index, total, onChange, onRemove, onMove, error }) {
             }}
             className="field"
           >
+            <option value="" disabled>{t('common.select')}</option>
             {Object.keys(COLORS).map((k) => <option key={k} value={k}>{colorLabel(k)}</option>)}
           </select>
         </div>
@@ -193,15 +195,6 @@ function VariantEditor({ v, index, total, onChange, onRemove, onMove, error }) {
             {t('form.upload')}
             <input type="file" accept="image/*" multiple onChange={addFiles} className="sr-only" />
           </label>
-          <select
-            aria-label={t('form.addFromLibrary')}
-            value=""
-            onChange={(e) => e.target.value && set({ images: [...v.images, { src: e.target.value, kind: 'cutout', alt: '' }] })}
-            className="h-24 w-28 border border-dashed border-ink/30 bg-transparent px-2 text-[0.65rem] text-ash"
-          >
-            <option value="">{t('form.addFromLibrary')}</option>
-            {DEMO_IMAGE_LIBRARY.map((im) => <option key={im.key} value={im.key}>{t(`form.library.${im.key}`)}</option>)}
-          </select>
         </div>
         {uploadError && <p className="mt-1 text-xs text-clay">{uploadError}</p>}
       </div>
@@ -228,10 +221,11 @@ export default function ProductForm({ initial, onSubmit, onCancel, submitLabel }
   const addVariant = () => {
     const used = new Set(f.variants.map((v) => v.colorKey))
     // first variant inherits the product's current main colour and image so nothing is lost
-    const key = f.variants.length === 0 ? f.colors[0] ?? 'black' : Object.keys(COLORS).find((k) => !used.has(k)) ?? 'black'
+    // the first colour may take a colour the owner already ticked; otherwise nothing is preselected
+    const key = f.variants.length === 0 && f.colors[0] && !used.has(f.colors[0]) ? f.colors[0] : ''
     const images = f.variants.length === 0 && f.imageSrc ? [{ src: f.imageSrc, kind: f.imageKind, alt: '' }] : []
-    const stock = f.variants.length === 0 ? Number(f.stock) || 0 : 0
-    set('variants', [...f.variants, { id: newVariantId(), colorKey: key, name: COLORS[key].label, hex: COLORS[key].hex, stock, images }])
+    const stock = f.variants.length === 0 ? f.stock : ''
+    set('variants', [...f.variants, { id: newVariantId(), colorKey: key, name: key ? COLORS[key].label : '', hex: key ? COLORS[key].hex : '#cccccc', stock, images }])
   }
   const updateVariant = (i, v) => set('variants', f.variants.map((x, k) => (k === i ? v : x)))
   const removeVariant = (i) => set('variants', f.variants.filter((_, k) => k !== i))
@@ -250,17 +244,21 @@ export default function ProductForm({ initial, onSubmit, onCancel, submitLabel }
     if (!(Number(f.price) > 0)) er.price = t('validation.price')
     if (f.description.trim().length < 10) er.description = t('validation.productDescription')
     if (!f.category) er.category = t('validation.category')
+    if (!f.style) er.style = t('validation.style')
     if (!f.sizes.length) er.sizes = t('validation.sizes')
     if (hasVariants) {
       const names = f.variants.map((v) => v.name.trim().toLowerCase())
       f.variants.forEach((v, i) => {
-        if (!v.name.trim()) er[`v${i}`] = t('validation.colourName')
+        if (!v.colorKey) er[`v${i}`] = t('validation.colourBase')
+        else if (!v.name.trim()) er[`v${i}`] = t('validation.colourName')
+        else if (v.stock === '' || !(Number(v.stock) >= 0)) er[`v${i}`] = t('validation.stock')
         else if (names.indexOf(v.name.trim().toLowerCase()) !== i) er[`v${i}`] = t('validation.colourDuplicate')
         else if (!v.images.length) er[`v${i}`] = t('validation.colourImage')
       })
     } else {
+      if (!f.imageSrc) er.image = t('validation.productImage')
       if (!f.colors.length) er.colors = t('validation.colours')
-      if (!(Number(f.stock) >= 0)) er.stock = t('validation.stock')
+      if (f.stock === '' || !(Number(f.stock) >= 0)) er.stock = t('validation.stock')
     }
     setErrors(er)
     if (Object.keys(er).length) return
@@ -286,30 +284,19 @@ export default function ProductForm({ initial, onSubmit, onCancel, submitLabel }
           <>
             <span className="label">{t('form.productImage')}</span>
             <div className="relative aspect-[4/5] bg-paper">
-              <Img src={f.imageSrc} alt={t('form.selectedImage')} w={500} blend={f.imageKind === 'cutout'} className="absolute inset-0" imgClassName={f.imageKind === 'cutout' ? 'object-contain p-4' : ''} />
+              {f.imageSrc ? (
+                <Img src={f.imageSrc} alt={t('form.selectedImage')} w={500} blend={f.imageKind === 'cutout'} className="absolute inset-0" imgClassName={f.imageKind === 'cutout' ? 'object-contain p-4' : ''} />
+              ) : (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 border border-dashed border-ink/25 p-4 text-center text-xs text-stone">
+                  <Upload className="h-6 w-6" />{t('form.noImageYet')}
+                </div>
+              )}
             </div>
             <label className="btn-outline mt-3 w-full cursor-pointer">
               <Upload className="h-4 w-4" /> {t('form.uploadImage')}
               <input type="file" accept="image/*" onChange={onFile} className="sr-only" />
             </label>
             {err('image')}
-            <p className="mb-2 mt-4 text-xs text-stone">{t('form.orDemo')}</p>
-            <div className="grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={t('form.demoLibrary')}>
-              {DEMO_IMAGE_LIBRARY.map((im) => (
-                <button
-                  key={im.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={f.imageSrc === im.key}
-                  aria-label={t(`form.library.${im.key}`)}
-                  title={t(`form.library.${im.key}`)}
-                  onClick={() => setF((s) => ({ ...s, imageSrc: im.key, imageKind: 'cutout' }))}
-                  className={cx('relative aspect-square bg-paper', f.imageSrc === im.key ? 'ring-2 ring-ink ring-offset-1' : 'opacity-70 hover:opacity-100')}
-                >
-                  <Img src={im.key} alt="" w={100} blend className="absolute inset-0" />
-                </button>
-              ))}
-            </div>
           </>
         )}
       </div>
@@ -337,7 +324,7 @@ export default function ProductForm({ initial, onSubmit, onCancel, submitLabel }
         </div>
         <div>
           <label htmlFor="pf-cat" className="label">{t('admin.category')}</label>
-          <select id="pf-cat" value={f.category} onChange={(e) => { const c = e.target.value; setF((s) => ({ ...s, category: c, sizes: SIZE_SETS[defaultSet(c)].slice(0, 4) })) }} className="field" aria-invalid={!!errors.category} required>
+          <select id="pf-cat" value={f.category} onChange={(e) => { const c = e.target.value; setF((s) => ({ ...s, category: c, sizes: s.sizes.filter((x) => SIZE_SETS[defaultSet(c)].includes(x)) })) }} className="field" aria-invalid={!!errors.category} required>
             <option value="" disabled>{t('common.select')}</option>
             {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{categoryLabel(c.id)}</option>)}
           </select>
@@ -345,13 +332,16 @@ export default function ProductForm({ initial, onSubmit, onCancel, submitLabel }
         </div>
         <div>
           <label htmlFor="pf-style" className="label">{t('product.style')}</label>
-          <select id="pf-style" value={f.style} onChange={(e) => set('style', e.target.value)} className="field">
+          <select id="pf-style" value={f.style} onChange={(e) => set('style', e.target.value)} className="field" aria-invalid={!!errors.style} required>
+            <option value="" disabled>{t('common.select')}</option>
             {Object.keys(STYLES).map((k) => <option key={k} value={k}>{styleLabel(k)}</option>)}
           </select>
+          {err('style')}
         </div>
         <div>
           <label htmlFor="pf-fit" className="label">{t('form.fit')}</label>
           <select id="pf-fit" value={f.fit} onChange={(e) => set('fit', e.target.value)} className="field">
+            <option value="">{t('form.fitNotSet')}</option>
             {FITS.map((x) => <option key={x} value={x}>{t(`taxonomy.fit.${x}`)}</option>)}
           </select>
         </div>

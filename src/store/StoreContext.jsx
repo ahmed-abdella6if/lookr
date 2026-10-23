@@ -154,7 +154,7 @@ export function StoreProvider({ children }) {
         description: form.description,
         city: form.city || 'Cairo',
         founded: new Date().getFullYear(),
-        campaign: form.imageKey || 'duoEditorial',
+        campaign: form.coverFile || null,
         campaignAlt: `${form.name} application image`,
         logoUpload: form.logoFile || undefined,
         accent: '#e6ddd0',

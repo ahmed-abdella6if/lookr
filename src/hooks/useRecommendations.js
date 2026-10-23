@@ -14,8 +14,10 @@ import { candidatePriorities, latestOnly, loadCandidatePool, withFreshStock } fr
  * Ranking always uses the *current* colour, so switching colours is instant. The
  * candidate refetch it may trigger is guarded so a slower, older response can never
  * replace a newer one.
+ *
+ * `only` narrows the partner categories further (the outfit builder asks for one slot's categories).
  */
-export function useRecommendations(product, { variantId = null, colorKey = null, limit = 6 } = {}) {
+export function useRecommendations(product, { variantId = null, colorKey = null, limit = 6, only = null } = {}) {
   const { mode, products, productById, brands, recommendationConfig: config } = useStore()
   const live = mode === 'supabase'
   const enabled = config.settings.enabled
@@ -25,7 +27,11 @@ export function useRecommendations(product, { variantId = null, colorKey = null,
     [config, products],
   )
   const category = product?.category
-  const wanted = useMemo(() => (category ? candidateCategories(category, categoryIds, config) : []), [category, categoryIds, config])
+  const onlyKey = only ? only.join(',') : ''
+  const wanted = useMemo(
+    () => (category ? candidateCategories(category, categoryIds, config).filter((c) => !onlyKey || onlyKey.split(',').includes(c)) : []),
+    [category, categoryIds, config, onlyKey],
+  )
   const wantedKey = wanted.join(',')
 
   // the engine's colour/style scores for the selected colour: the database fills each

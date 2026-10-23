@@ -5,6 +5,8 @@ import Img from '../components/Img.jsx'
 import BrandWordmark from '../components/BrandWordmark.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import OutfitRecommender from '../components/OutfitRecommender.jsx'
+import OutfitBuilder from '../components/outfit/OutfitBuilder.jsx'
+import { slotOf } from '../lib/outfitBuilder.js'
 import ScrollToFitPrompt, { FIT_SECTION_ID, scrollToFit, useFitSectionState } from '../components/ScrollToFitPrompt.jsx'
 import { EmptyState, PageLoader, QtyStepper, SizePicker, Swatches, VariantSwatches } from '../components/ui.jsx'
 import { useStore } from '../store/StoreContext.jsx'
@@ -106,7 +108,7 @@ const firstAvailable = (p) => p?.variants?.find((v) => v.stock > 0) ?? p?.varian
 export default function ProductDetail() {
   const { productId } = useParams()
   const { hash } = useLocation()
-  const { ready, productById, brandById, publicProducts, addToCart, notify } = useStore()
+  const { ready, productById, brandById, publicProducts, addToCart, notify, recommendationConfig } = useStore()
   const product = productById[productId]
   const brand = product && brandById[product.brandId]
   const visible = product && product.status === 'active' && brand?.status === 'approved'
@@ -143,6 +145,29 @@ export default function ProductDetail() {
     )
   }
 
+  const moreFromBrand = publicProducts.filter((p) => p.brandId === brand.id && p.id !== product.id).slice(0, 4)
+  const moreFromBrandSection = moreFromBrand.length > 0 && (
+    <section className="mx-auto mt-28 max-w-[1400px] px-5 sm:px-10">
+      <div className="flex items-end justify-between gap-6 border-b border-ink/10 pb-5">
+        <h2 className="display text-5xl sm:text-6xl">{t('product.moreFrom')} <BrandWordmark brand={brand} size="text-[1em]" className="text-clay" /></h2>
+        <Link to={`/brands/${brand.id}`} className="eyebrow hover:underline">{t('product.visitStore')}</Link>
+      </div>
+      <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-8 lg:grid-cols-4">
+        {moreFromBrand.map((p, i) => <ProductCard key={p.id} product={p} index={i + 1} className={i % 2 ? 'lg:mt-10' : ''} />)}
+      </div>
+    </section>
+  )
+
+  // Tops and bottoms: the outfit builder (TOP + BOTTOM, each piece chosen independently)
+  if (slotOf(product, recommendationConfig)) {
+    return (
+      <div>
+        <OutfitBuilder key={product.id} product={product} brand={brand} />
+        {moreFromBrandSection}
+      </div>
+    )
+  }
+
   const variant = hasVariants ? product.variants.find((v) => v.id === variantId) ?? firstAvailable(product) : null
   const stock = variant ? variant.stock : product.stock
   const soldOut = stock <= 0
@@ -159,8 +184,6 @@ export default function ProductDetail() {
     addToCart(product.id, { size, color: colorKey, variantId: variant?.id ?? null, qty })
     notify(t('toast.addedToBag', { name: `${product.name}${hasVariants ? ` · ${colorName}` : ''}` }))
   }
-
-  const moreFromBrand = publicProducts.filter((p) => p.brandId === brand.id && p.id !== product.id).slice(0, 4)
 
   return (
     <div>
@@ -249,17 +272,7 @@ export default function ProductDetail() {
       <OutfitRecommender product={product} size={size} color={colorKey} variant={variant} requestMainSize={requestSize} />
       <ScrollToFitPrompt key={product.id} avoidId="product-buy-box" />
 
-      {moreFromBrand.length > 0 && (
-        <section className="mx-auto mt-28 max-w-[1400px] px-5 sm:px-10">
-          <div className="flex items-end justify-between gap-6 border-b border-ink/10 pb-5">
-            <h2 className="display text-5xl sm:text-6xl">{t('product.moreFrom')} <BrandWordmark brand={brand} size="text-[1em]" className="text-clay" /></h2>
-            <Link to={`/brands/${brand.id}`} className="eyebrow hover:underline">{t('product.visitStore')}</Link>
-          </div>
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-8 lg:grid-cols-4">
-            {moreFromBrand.map((p, i) => <ProductCard key={p.id} product={p} index={i + 1} className={i % 2 ? 'lg:mt-10' : ''} />)}
-          </div>
-        </section>
-      )}
+      {moreFromBrandSection}
     </div>
   )
 }

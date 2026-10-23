@@ -83,6 +83,8 @@ export async function updateBrand(brand, patch) {
 // links the row to the signed-in user and rejects duplicates.
 export async function submitBrandApplication(form) {
   const logo = form.logoFile ? await persistImage(form.logoFile, 'brand-assets', 'applications') : null
+  // the brand's own cover photo (no stock image is ever substituted)
+  const cover = form.coverFile ? await persistImage(form.coverFile, 'brand-assets', 'applications') : null
   const row = check(
     await supabase.rpc('submit_brand_application', {
       p: {
@@ -90,7 +92,7 @@ export async function submitBrandApplication(form) {
         description: form.description.trim(),
         category: form.category,
         city: form.city || '',
-        campaign_image: resolveImage(form.imageKey || 'duoEditorial', 1600),
+        campaign_image: cover,
         logo_url: logo,
         contact_name: form.contactName.trim(),
         email: form.email.trim(),

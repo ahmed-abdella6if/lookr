@@ -15,7 +15,7 @@ export const rowToBrand = (r) => ({
   description: r.description,
   city: r.city ?? '',
   founded: r.founded,
-  campaign: r.campaign_image || 'duoEditorial',
+  campaign: r.campaign_image || null, // no stock fallback: <Img> shows a neutral placeholder
   campaignAlt: r.campaign_alt ?? `${r.name} campaign image`,
   logoUpload: r.logo_url || undefined,
   accent: r.accent ?? '#e6ddd0',

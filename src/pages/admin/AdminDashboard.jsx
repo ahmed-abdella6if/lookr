@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Route, Routes } from 'react-router-dom'
 import {
-  ArrowUpRight, Ban, Check, ClipboardList, Eye, EyeOff, LayoutDashboard, Package, RotateCcw, Search, Settings, ShoppingBag, Sparkles, Store, Tags, Undo2, UserRound, X,
+  ArrowUpRight, Ban, Check, ClipboardList, Eye, EyeOff, LayoutDashboard, Package, RotateCcw, Search, Settings, ShoppingBag, Sparkles, Store, Tags, Undo2, UserRound, UsersRound, X,
 } from 'lucide-react'
 import { BarChart, DashboardShell, Modal, Panel, SelectFilter, SidebarAccount, StatCard, Table } from '../../components/dashboard.jsx'
 import Img from '../../components/Img.jsx'
@@ -15,10 +15,12 @@ import { cx, formatDate, formatEGP, orderGrandTotal, orderTotal } from '../../li
 import { getLang, t } from '../../i18n/core.js'
 import { translateError } from '../../i18n/errors.js'
 import { formatWhatsApp } from '../../lib/whatsapp.js'
+import { accountLabel } from '../../lib/username.js'
 import { roleOf } from '../../lib/matching/engine.js'
 import { validateSettingsInput } from '../../lib/matching/config.js'
 import { ROLES } from '../../lib/matching/defaults.js'
 import MatchingDiagnostics from './MatchingDiagnostics.jsx'
+import AccountsPage from './AccountsPage.jsx'
 
 const BASE = '/admin'
 
@@ -117,7 +119,7 @@ function BrandDetail({ brand, onClose, actions }) {
     [t('fields.googleReview'), brand.googleReviewUrl ? <a href={brand.googleReviewUrl} target="_blank" rel="noopener noreferrer" dir="ltr" className="break-all underline underline-offset-4">{brand.googleReviewUrl}</a> : <span className="text-stone">{t('admin.reviewMissing')}</span>],
     [t('fields.whatsapp'), brand.whatsapp ? <span dir="ltr">{formatWhatsApp(brand.whatsapp)}</span> : <span className="text-clay">{t('admin.whatsappMissing')}</span>],
     [t('admin.website'), <span dir="ltr">{brand.website || '—'}</span>],
-    [t('admin.applicantAccount'), brand.applicant ? <span dir="ltr">{brand.applicant.email}</span> : t('admin.noAccount')],
+    [t('admin.applicantAccount'), brand.applicant ? <span dir="ltr">{accountLabel(brand.applicant.email, brand.applicant.username)}</span> : t('admin.noAccount')],
     [t('admin.submitted'), formatDateTime(brand.submittedAt ?? brand.joinedAt)],
     [t('store.pieces'), count],
   ]
@@ -222,7 +224,7 @@ function Applications() {
                   {brandCategoryLabel(b.category)} · {b.contactName} · <span dir="ltr">{b.email}</span> · {t('admin.appliedOn', { date: formatDateTime(b.submittedAt ?? b.joinedAt) })}
                 </p>
                 {b.applicant && (
-                  <p className="mt-1 flex items-center gap-1.5 text-xs text-ash"><UserRound className="h-3.5 w-3.5" /> {t('admin.applicantAccount')}: <span dir="ltr">{b.applicant.email}</span></p>
+                  <p className="mt-1 flex items-center gap-1.5 text-xs text-ash"><UserRound className="h-3.5 w-3.5" /> {t('admin.applicantAccount')}: <span dir="ltr">{accountLabel(b.applicant.email, b.applicant.username)}</span></p>
                 )}
                 {b.status === 'rejected' && b.reviewNote && <p className="mt-1 text-xs text-clay">{t('admin.reviewNote')}: {b.reviewNote}</p>}
               </div>
@@ -565,6 +567,7 @@ export default function AdminDashboard() {
     { to: 'brands', label: t('admin.nav.brands'), icon: Store },
     { to: 'products', label: t('admin.nav.products'), icon: Package },
     { to: 'orders', label: t('admin.nav.orders'), icon: ShoppingBag },
+    { to: 'accounts', label: t('admin.nav.accounts'), icon: UsersRound },
     { to: 'categories', label: t('admin.nav.categories'), icon: Tags },
     { to: 'matching', label: t('admin.nav.matching'), icon: Sparkles },
     { to: 'settings', label: t('admin.nav.settings'), icon: Settings },
@@ -583,6 +586,7 @@ export default function AdminDashboard() {
         <Route path="brands" element={<AllBrands />} />
         <Route path="products" element={<AllProducts />} />
         <Route path="orders" element={<Orders />} />
+        <Route path="accounts" element={<AccountsPage />} />
         <Route path="categories" element={<Categories />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="matching" element={<MatchingDiagnostics />} />

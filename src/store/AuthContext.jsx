@@ -93,14 +93,18 @@ export function AuthProvider({ children }) {
     }
   }, [])
 
-  const signUp = useCallback(async ({ email, password, fullName, username }) => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: fullName, ...(username ? { username } : {}) }, emailRedirectTo: `${window.location.origin}/account` },
-    })
-    if (error) throw new Error(error.message)
-    return { needsConfirmation: !data.session }
+  // New accounts use a username and password only — no email. The username-signup Edge
+  // Function creates the account server-side (nothing is emailed) and returns its session.
+  const signUp = useCallback(async ({ username, password, fullName }) => {
+    const { data, error } = await supabase.functions.invoke('username-signup', { body: { username, password, fullName } })
+    if (error) {
+      const body = await error.context?.json?.().catch(() => null)
+      throw new Error(body?.error ?? error.message)
+    }
+    if (!data?.session) return { signedIn: false } // created; the person signs in with their username
+    const { error: sessionError } = await supabase.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token })
+    if (sessionError) throw new Error(sessionError.message)
+    return { signedIn: true }
   }, [])
 
   // Password reset: Supabase emails a link back to /login?mode=reset, where the recovery

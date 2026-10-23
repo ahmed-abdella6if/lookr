@@ -3,6 +3,7 @@ import { Lock } from 'lucide-react'
 import Logo from './Logo.jsx'
 import { useAuth } from '../store/AuthContext.jsx'
 import { t } from '../i18n/core.js'
+import { accountLabel } from '../lib/username.js'
 
 function FullScreen({ children }) {
   return (
@@ -46,7 +47,7 @@ export default function RequireAuth({ role = 'user', children }) {
       <h1 className="display text-6xl">{t('auth.noAccess')}</h1>
       <p className="max-w-md text-sm text-ash">
         {role === 'admin' ? t('auth.adminOnly') : t('auth.brandOnly')}
-        <br />{t('auth.signedInAs')} <span className="text-ink" dir="ltr">{auth.user.email}</span>
+        <br />{t('auth.signedInAs')} <span className="text-ink" dir="ltr">{accountLabel(auth.user.email, auth.profile?.username)}</span>
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <Link to="/" className="btn-dark">{t('common.backToStore')}</Link>

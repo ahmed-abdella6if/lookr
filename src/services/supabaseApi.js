@@ -37,7 +37,7 @@ async function mergePrivateBrandDetails(rows) {
 export async function fetchMarketplace() {
   const [brandRows, productRows, orderRows] = await Promise.all([
     // applicant: only resolves for admins (profiles RLS) and for the applicant themselves
-    supabase.from('brands').select(`${PUBLIC_BRAND_COLUMNS}, applicant:profiles!brands_applied_by_fkey(full_name, email)`).order('created_at', { ascending: false }).then(check).then(mergePrivateBrandDetails),
+    supabase.from('brands').select(`${PUBLIC_BRAND_COLUMNS}, applicant:profiles!brands_applied_by_fkey(full_name, email, username)`).order('created_at', { ascending: false }).then(check).then(mergePrivateBrandDetails),
     supabase.from('products').select('*, product_images(*), product_variants(*)').order('created_at', { ascending: false }).then(check),
     supabase.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }).then(check),
   ])
@@ -270,4 +270,35 @@ export async function upsertStyleAffinity(a, b, score) {
   const rows = a === b ? [{ style_a: a, style_b: b, score }] : [{ style_a: a, style_b: b, score }, { style_a: b, style_b: a, score }]
   const data = check(await supabase.from('style_affinity').upsert(rows, { onConflict: 'style_a,style_b' }).select())
   if (!data?.length) throw new Error('Not allowed')
+}
+
+// ─── Accounts and admin-assisted password reset ─────────────────────────────
+
+/** Calls an Edge Function and surfaces its own error message (they are written for people). */
+async function invokeFn(name, body) {
+  const { data, error } = await supabase.functions.invoke(name, { body })
+  if (error) {
+    const payload = await error.context?.json?.().catch(() => null)
+    throw new Error(payload?.error ?? error.message)
+  }
+  return data
+}
+
+/** Every account, for admins (profiles RLS lets admins read all rows). */
+export async function fetchAccounts() {
+  return check(await supabase.from('profiles').select('id, full_name, username, email, role, created_at').order('created_at', { ascending: true }))
+}
+
+export async function setAccountUsername(userId, username) {
+  check(await supabase.from('profiles').update({ username: username || null }).eq('id', userId))
+}
+
+/** Admins: a one-time reset code for a non-admin account (shown once, never stored in clear). */
+export const issueResetCode = (userId) => invokeFn('password-reset', { action: 'issue', userId })
+
+/** Anyone: set a new password with username + reset code. */
+export const redeemResetCode = ({ username, code, password }) => invokeFn('password-reset', { action: 'redeem', username, code, password })
+
+export async function fetchAuditEntries(limit = 30) {
+  return check(await supabase.rpc('admin_audit_entries', { p_limit: limit }))
 }

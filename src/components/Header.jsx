@@ -7,6 +7,7 @@ import { useStore } from '../store/StoreContext.jsx'
 import { useAuth } from '../store/AuthContext.jsx'
 import { cx } from '../lib/format.js'
 import { dashboardLinks } from '../lib/dashboardLinks.js'
+import { accountLabel } from '../lib/username.js'
 import { t } from '../i18n/core.js'
 
 const NAV = [
@@ -164,7 +165,7 @@ export default function Header() {
             {signedOut ? (
               <Link to="/login" className="hidden px-2 py-2 text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-ink/80 hover:text-ink sm:block">{t('nav.signIn')}</Link>
             ) : (
-              <Link to="/account" className="relative hidden p-2 text-ink/80 hover:text-ink sm:block" aria-label={auth.user ? `${t('nav.account')} (${auth.user.email})` : t('nav.account')}>
+              <Link to="/account" className="relative hidden p-2 text-ink/80 hover:text-ink sm:block" aria-label={auth.user ? `${t('nav.account')} (${accountLabel(auth.user.email, auth.profile?.username)})` : t('nav.account')}>
                 <User className="h-[1.15rem] w-[1.15rem]" />
                 {auth.user && <span className="absolute end-1 top-1 h-1.5 w-1.5 bg-teal" aria-hidden="true" />}
               </Link>

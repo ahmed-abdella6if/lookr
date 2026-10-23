@@ -5,7 +5,7 @@ import Img from '../components/Img.jsx'
 import { ColorChip, EmptyState, PageLoader, StatusBadge } from '../components/ui.jsx'
 import { t } from '../i18n/core.js'
 import { translateError } from '../i18n/errors.js'
-import { isValidUsername } from '../lib/username.js'
+import { accountLabel, isInternalEmail, isValidUsername } from '../lib/username.js'
 import { useStore } from '../store/StoreContext.jsx'
 import { useAuth } from '../store/AuthContext.jsx'
 import { DEMO_CUSTOMER } from '../data/orders.js'
@@ -79,7 +79,8 @@ function ProfilePanel() {
   const [edit, setEdit] = useState(false)
   const [f, setF] = useState({})
   const [busy, setBusy] = useState(false)
-  const name = p.full_name || auth.user?.email
+  const internal = isInternalEmail(auth.user?.email)
+  const name = p.full_name || accountLabel(auth.user?.email, p.username)
   const initials = (name || '?').split(/[\s@]/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
 
   const save = async (e) => {
@@ -88,6 +89,7 @@ function ProfilePanel() {
     try {
       const username = (f.username ?? '').trim()
       if (username && !isValidUsername(username)) { notify(t('validation.username'), 'error'); return }
+      if (!username && internal) { notify(t('account.usernameRequired'), 'error'); return } // no email to sign in with
       await auth.saveProfile({ full_name: f.full_name, username: username || null, phone: f.phone, address: f.address, city: f.city })
       notify(t('account.profileSaved'))
       setEdit(false)
@@ -130,7 +132,7 @@ function ProfilePanel() {
         </form>
       ) : (
         <ul className="mt-8 space-y-3 border-y border-ink/10 py-6 text-sm text-ash">
-          <li className="flex items-center gap-3"><Mail className="h-4 w-4" /><span dir="ltr">{auth.user?.email}</span></li>
+          {!internal && <li className="flex items-center gap-3"><Mail className="h-4 w-4" /><span dir="ltr">{auth.user?.email}</span></li>}
           <li className="flex items-center gap-3"><AtSign className="h-4 w-4" />{p.username ? <span dir="ltr">{p.username}</span> : <span className="text-stone">{t('account.addUsername')}</span>}</li>
           <li className="flex items-center gap-3"><Phone className="h-4 w-4" />{p.phone || <span className="text-stone">{t('account.addPhone')}</span>}</li>
           <li className="flex items-start gap-3"><MapPin className="mt-0.5 h-4 w-4" />{p.address || p.city ? <span>{p.address}<br />{p.city}</span> : <span className="text-stone">{t('account.addAddress')}</span>}</li>

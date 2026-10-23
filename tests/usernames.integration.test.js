@@ -108,3 +108,23 @@ describe('username lookup (Edge Function only)', () => {
     expect((await begin('Mona.Style', '10.2.0.1')).allowed).toBe(true)
   })
 })
+
+describe('username sign-up check (Edge Function only)', () => {
+  const check = (name, ip = '10.5.0.1') => t.as('service_role', null, async () => (await t.rows('select public.username_signup_begin($1, $2) as r', [name, ip]))[0].r)
+
+  it('browsers cannot call it', async () => {
+    await t.as('anon', null, () => expect(t.rows(`select public.username_signup_begin('x_y', null)`)).rejects.toThrow(/permission denied/))
+    await asUser(SARA, () => expect(t.rows(`select public.username_signup_begin('x_y', null)`)).rejects.toThrow(/permission denied/))
+  })
+  it('says whether a username is free (case-insensitive, format and reserved names)', async () => {
+    expect(await check('brand.new', '10.6.0.1')).toEqual({ allowed: true, available: true })
+    expect((await check('MONA.STYLE', '10.6.0.2')).available).toBe(false)
+    expect((await check('admin', '10.6.0.3')).available).toBe(false)
+    expect((await check('bad name', '10.6.0.4')).available).toBe(false)
+  })
+  it('allows 5 sign-ups per IP address per hour', async () => {
+    for (let i = 0; i < 5; i++) expect((await check(`n${i}_user`, '10.7.7.7')).allowed).toBe(true)
+    expect(await check('n9_user', '10.7.7.7')).toEqual({ allowed: false })
+    expect((await check('n9_user', '10.7.7.8')).allowed).toBe(true)
+  })
+})

@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { LogOut, Store, X } from 'lucide-react'
 import Logo from './Logo.jsx'
 import { cx } from '../lib/format.js'
+import { accountLabel } from '../lib/username.js'
 import { useAuth } from '../store/AuthContext.jsx'
 import { t } from '../i18n/core.js'
 import LanguageSwitcher from './LanguageSwitcher.jsx'
@@ -180,7 +181,7 @@ export function SidebarAccount({ demoNote }) {
   return (
     <div className="text-xs text-bone/50">
       <p>{t('auth.signedInAs')}</p>
-      <p className="mt-0.5 truncate text-bone/80" dir="ltr">{auth.user?.email}</p>
+      <p className="mt-0.5 truncate text-bone/80" dir="ltr">{accountLabel(auth.user?.email, auth.profile?.username)}</p>
       <button onClick={auth.signOut} className="mt-3 inline-flex items-center gap-1.5 uppercase tracking-[0.14em] text-bone/60 hover:text-bone">
         <LogOut className="h-3.5 w-3.5" /> {t('auth.signOut')}
       </button>

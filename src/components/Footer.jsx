@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from 'lucide-react'
 import Logo from './Logo.jsx'
 import LanguageSwitcher from './LanguageSwitcher.jsx'
-import { useStore } from '../store/StoreContext.jsx'
 import { useAuth } from '../store/AuthContext.jsx'
 import { dashboardLinks } from '../lib/dashboardLinks.js'
 import { t } from '../i18n/core.js'
@@ -38,7 +36,6 @@ const COLS = [
 ]
 
 export default function Footer() {
-  const { notify } = useStore()
   // the admin shortcut is for admins only; everyone else never sees it
   const showAdmin = dashboardLinks(useAuth()).some((d) => d.role === 'admin')
   const cols = COLS.map((c) => ({ ...c, links: c.links.filter(([, to]) => to !== '/admin' || showAdmin) }))
@@ -49,18 +46,6 @@ export default function Footer() {
           <div>
             <Logo tone="light" />
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-bone/60">{t('footer.blurb')}</p>
-            <form
-              className="mt-8 flex max-w-sm border-b border-bone/30 focus-within:border-bone"
-              onSubmit={(e) => {
-                e.preventDefault()
-                e.currentTarget.reset()
-                notify(t('footer.subscribed'))
-              }}
-            >
-              <label htmlFor="newsletter" className="sr-only">{t('footer.emailLabel')}</label>
-              <input id="newsletter" type="email" required placeholder={t('footer.emailPlaceholder')} className="min-w-0 flex-1 bg-transparent py-3 text-sm placeholder:text-bone/40 focus:outline-none" />
-              <button className="p-2" aria-label={t('footer.subscribe')}><ArrowRight className="h-4 w-4" /></button>
-            </form>
             <div className="mt-8">
               <LanguageSwitcher variant="full" tone="light" />
             </div>

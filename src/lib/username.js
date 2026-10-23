@@ -13,3 +13,10 @@ export const identifierError = (s) => {
   if (isEmailIdentifier(v)) return isValidEmail(v) ? null : 'validation.email'
   return isValidUsername(v) ? null : 'validation.identifier'
 }
+
+// Accounts created with a username only get an internal address on the reserved .invalid
+// domain (see supabase/functions/username-signup). It can never receive mail and is never shown.
+export const INTERNAL_EMAIL_DOMAIN = 'accounts.lookr.invalid'
+export const isInternalEmail = (email) => String(email ?? '').toLowerCase().endsWith(`@${INTERNAL_EMAIL_DOMAIN}`)
+/** How to name an account in the UI: its username, or its real email for older accounts. */
+export const accountLabel = (email, username) => (username || (isInternalEmail(email) ? '' : email) || '')

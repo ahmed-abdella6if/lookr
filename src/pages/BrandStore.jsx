@@ -22,18 +22,18 @@ const nameFontStyle = (brand) => {
   return { fontStretch: `${stretch}%`, fontWeight: weight }
 }
 
-// Logos come in any shape and size. Each one keeps its own aspect ratio, is centred in the
-// banner, shrinks to fit inside it and is never cropped or enlarged past its own pixel size.
+// Logos come in any shape and size. Each one sits in a thin frame, keeps its own aspect ratio, is centred in the
+// banner on phones and sits at the start (left; right in Arabic) on larger screens, shrinks to fit inside it and is never cropped or enlarged past its own pixel size.
 // SVGs may have no pixel size of their own, so they fill the box (still contained).
 const isSvg = (src) => /^data:image\/svg|\.svg(\?|#|$)/i.test(src)
 function BannerLogo({ brand }) {
   const src = resolveImage(brand.logoUpload, 1200)
   return (
-    <div className="absolute inset-0 flex items-center justify-center px-[10%] py-[12%] sm:px-[18%]">
+    <div className="absolute inset-0 flex items-center justify-center p-[5%] sm:justify-start sm:py-[6%] sm:pe-[10%] sm:ps-0">
       <img
         src={src}
         alt={`${brand.name} logo`}
-        className={cx('block object-contain', isSvg(src) ? 'h-full w-full' : 'h-auto max-h-full w-auto max-w-full')}
+        className={cx('block rounded-2xl border border-ink/15 object-contain p-2 sm:p-3', isSvg(src) ? 'h-full w-full' : 'h-auto max-h-full w-auto max-w-full')}
       />
     </div>
   )
@@ -82,7 +82,7 @@ export default function BrandStore() {
         </div>
         <div className="mx-auto mt-6 grid max-w-[1400px] grid-cols-12 gap-x-6 px-5 sm:px-10">
           <div className="relative col-span-12 self-start">
-            <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[21/9]" style={brand.logoUpload ? undefined : { background: brand.accent }}>
+            <div className={cx('relative overflow-hidden sm:aspect-[21/9]', brand.logoUpload ? 'aspect-square' : 'aspect-[4/5]')} style={brand.logoUpload ? undefined : { background: brand.accent }}>
               {/* the brand's own logo takes the banner photo's place, with no colour, overlay or frame
                   behind it; brands without a logo keep the plain banner colour */}
               {brand.logoUpload ? <BannerLogo brand={brand} /> : <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />}
@@ -97,7 +97,7 @@ export default function BrandStore() {
             )}
           </div>
           {(brand.logoUpload || brand.description || brand.googleReviewUrl) && (
-            <div className={cx('relative col-span-12 flex flex-wrap items-end justify-between gap-4', brand.logoUpload ? 'mt-14' : 'mt-16')}>
+            <div className={cx('relative col-span-12 flex flex-wrap items-end justify-between gap-4', brand.logoUpload ? 'mt-6' : 'mt-16')}>
               <div className="max-w-2xl">
                 {brand.logoUpload && <h1 className="display text-5xl sm:text-6xl">{brand.name}</h1>}
                 {brand.description && <p className={cx('leading-relaxed text-ash', NAME_FONT, brand.logoUpload && 'mt-4')} style={nameFontStyle(brand)}>{brand.description}</p>}

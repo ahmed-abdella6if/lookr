@@ -5,17 +5,88 @@ import { cx, formatEGP } from '../lib/format.js'
 import { categoryLabel } from '../data/taxonomy.js'
 import { t } from '../i18n/core.js'
 
+// The brand-page price band: the mint green of the LOOKR mark as it appears in the brand-page
+// reference design (white text on it is ~3.7:1, used at a large, bold size)
+const PRICE_BAND = '#46918f'
+
+function ColourDots({ product }) {
+  if (!(product.variants?.length > 1)) return null
+  return (
+    <span className="flex items-center gap-1" aria-label={t('product.coloursCount', { n: product.variants.length })}>
+      {product.variants.slice(0, 4).map((cv) => (
+        <span key={cv.id} className="h-3 w-3 rounded-full ring-1 ring-ink/15" style={{ background: cv.hex }} title={cv.name} />
+      ))}
+    </span>
+  )
+}
+
+function Badges({ product, soldOut }) {
+  return (
+    <div className="pointer-events-none absolute start-2.5 top-2.5 z-20 flex flex-col items-start gap-1.5">
+      {product.isNew && <span className="rounded-full bg-ink px-2.5 py-1 text-[0.62rem] font-semibold text-bone">{t('product.newArrival')}</span>}
+      {soldOut && <span className="rounded-full bg-white px-2.5 py-1 text-[0.62rem] font-semibold text-ink shadow-sm">{t('product.soldOut')}</span>}
+    </div>
+  )
+}
+
+/**
+ * Brand-page card, top to bottom: brand · type, the full product name, the photo (contained on
+ * a soft panel), then the price on a mint-green band with the colour dots.
+ */
+function StackedCard({ product, brand, className }) {
+  const main = product.images[0]
+  const soldOut = product.stock <= 0
+  return (
+    <article className={cx('group h-full', className)}>
+      <Link
+        to={`/product/${product.id}`}
+        className="flex h-full flex-col overflow-hidden rounded-2xl bg-bone ring-1 ring-ink/10 transition-shadow hover:shadow-[0_10px_30px_-16px_rgba(18,18,17,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+        aria-label={t('product.cardLabel', { name: product.name, brand: brand?.name, price: formatEGP(product.price) })}
+      >
+        <div className="flex flex-1 flex-col px-3 pb-3 pt-3 sm:px-4 sm:pt-4">
+          <p className="text-[0.62rem] font-medium uppercase tracking-[0.14em] text-stone sm:text-[0.68rem]">
+            {brand?.name} · {categoryLabel(product.category)}
+          </p>
+          <h3 className="mt-1.5 text-sm font-medium leading-snug text-ink sm:text-lg">{product.name}</h3>
+          {/* the photo keeps to the bottom so photos line up across a row when names wrap differently */}
+          <div className="mt-3 flex flex-1 flex-col justify-end">
+            <div className="relative aspect-[8/5] overflow-hidden rounded-xl bg-[#f2f2ef]">
+              {main && (
+                <Img
+                  src={main.src}
+                  alt={main.alt}
+                  w={800}
+                  blend={main.kind === 'cutout'}
+                  className="absolute inset-[6%] transition-transform duration-500 group-hover:scale-[1.04]"
+                  imgClassName="object-contain"
+                />
+              )}
+              <Badges product={product} soldOut={soldOut} />
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-2 px-4 py-3 text-white sm:px-5 sm:py-4" style={{ background: PRICE_BAND }}>
+          <span className="text-base font-semibold tabular-nums sm:text-xl">{formatEGP(product.price)}</span>
+          <ColourDots product={product} />
+        </div>
+      </Link>
+    </article>
+  )
+}
+
 /**
  * Simple product card: photo on a soft panel, then brand, name, price and colours.
  * Cutout photos sit contained on the panel; model photos fill it. A second photo shows on hover.
+ * `layout="stacked"` is the brand-page card (see StackedCard).
  */
-export default function ProductCard({ product, aspect = 'aspect-[4/5]', className = '', showCategory = false }) {
+export default function ProductCard({ product, aspect = 'aspect-[4/5]', className = '', showCategory = false, layout = 'default' }) {
   const { brandById } = useStore()
   const brand = brandById[product.brandId]
   const main = product.images[0]
   const alt = product.images[1]
   const cutout = main?.kind === 'cutout'
   const soldOut = product.stock <= 0
+  if (layout === 'stacked') return <StackedCard product={product} brand={brand} className={className} />
 
   return (
     <article className={cx('group h-full', className)}>
@@ -45,10 +116,7 @@ export default function ProductCard({ product, aspect = 'aspect-[4/5]', classNam
               imgClassName={alt.kind === 'cutout' ? 'object-contain' : ''}
             />
           )}
-          <div className="pointer-events-none absolute start-2.5 top-2.5 z-20 flex flex-col items-start gap-1.5">
-            {product.isNew && <span className="rounded-full bg-ink px-2.5 py-1 text-[0.62rem] font-semibold text-bone">{t('product.newArrival')}</span>}
-            {soldOut && <span className="rounded-full bg-white px-2.5 py-1 text-[0.62rem] font-semibold text-ink shadow-sm">{t('product.soldOut')}</span>}
-          </div>
+          <Badges product={product} soldOut={soldOut} />
         </div>
 
         <div className="flex flex-1 flex-col p-3 sm:p-4">
@@ -58,13 +126,7 @@ export default function ProductCard({ product, aspect = 'aspect-[4/5]', classNam
           <h3 className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-ink sm:text-[0.95rem]">{product.name}</h3>
           <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
             <span className="text-sm font-semibold tabular-nums text-ink">{formatEGP(product.price)}</span>
-            {product.variants?.length > 1 && (
-              <span className="flex items-center gap-1" aria-label={t('product.coloursCount', { n: product.variants.length })}>
-                {product.variants.slice(0, 4).map((cv) => (
-                  <span key={cv.id} className="h-3 w-3 rounded-full ring-1 ring-ink/15" style={{ background: cv.hex }} title={cv.name} />
-                ))}
-              </span>
-            )}
+            <ColourDots product={product} />
           </div>
         </div>
       </Link>

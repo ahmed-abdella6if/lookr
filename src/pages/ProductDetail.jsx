@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { ChevronDown, PackageX, RotateCcw, ShoppingBag, Truck } from 'lucide-react'
 import Img from '../components/Img.jsx'
 import BrandWordmark from '../components/BrandWordmark.jsx'
+import RateOnGoogle from '../components/RateOnGoogle.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import OutfitRecommender from '../components/OutfitRecommender.jsx'
 import OutfitBuilder from '../components/outfit/OutfitBuilder.jsx'
@@ -12,6 +13,7 @@ import { EmptyState, PageLoader, QtyStepper, SizePicker, Swatches, VariantSwatch
 import { useStore } from '../store/StoreContext.jsx'
 import { categoryLabel, colorLabel, styleLabel } from '../data/taxonomy.js'
 import { cx, formatEGP } from '../lib/format.js'
+import { reviewLinkFor } from '../lib/googleReview.js'
 import { t } from '../i18n/core.js'
 
 /** Image composition for the selected colour. `galleryKey` resets it when the colour changes. */
@@ -158,11 +160,22 @@ export default function ProductDetail() {
     </section>
   )
 
+  // the brand's Google review button (renders only when the brand has a review link)
+  const rateSection = reviewLinkFor(brand) && (
+    <section className="mx-auto mt-16 max-w-[1400px] px-5 sm:px-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-y border-ink/10 py-5">
+        <Link to={`/brands/${brand.id}`} className="hover:opacity-80"><BrandWordmark brand={brand} size="text-2xl" /></Link>
+        <RateOnGoogle brand={brand} />
+      </div>
+    </section>
+  )
+
   // Tops and bottoms: the outfit builder (TOP + BOTTOM, each piece chosen independently)
   if (slotOf(product, recommendationConfig)) {
     return (
       <div>
         <OutfitBuilder key={product.id} product={product} brand={brand} />
+        {rateSection}
         {moreFromBrandSection}
       </div>
     )
@@ -271,6 +284,7 @@ export default function ProductDetail() {
       <OutfitRecommender product={product} size={size} color={colorKey} variant={variant} requestMainSize={requestSize} />
       <ScrollToFitPrompt key={product.id} avoidId="product-buy-box" />
 
+      {rateSection}
       {moreFromBrandSection}
     </div>
   )

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { ChevronDown, ChevronLeft, ChevronRight, Plus, Share2, Shirt, ShoppingBag, Store } from 'lucide-react'
 import Img from '../Img.jsx'
 import BrandWordmark from '../BrandWordmark.jsx'
+import ShareSheet from '../ShareSheet.jsx'
 import { ColorChip, SizePicker, Swatches, VariantSwatches } from '../ui.jsx'
 import { useStore } from '../../store/StoreContext.jsx'
 import { useOutfitBuilder } from '../../hooks/useOutfitBuilder.js'
@@ -24,29 +25,16 @@ const NextIcon = (p) => <ChevronRight {...p} className={cx(p.className, 'rtl:rot
 
 function Toolbar({ product, brand }) {
   const navigate = useNavigate()
-  const { notify } = useStore()
+  const [sharing, setSharing] = useState(false)
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/shop'))
-  const share = async () => {
-    const url = window.location.href.split('#')[0]
-    try {
-      if (navigator.share) { await navigator.share({ title: `${product.name} · ${brand.name}`, url }); return }
-    } catch (e) {
-      if (e?.name === 'AbortError') return // the shopper closed the share sheet
-    }
-    try {
-      await navigator.clipboard.writeText(url)
-      notify(t('outfit.linkCopied'))
-    } catch {
-      notify(t('outfit.shareFailed'), 'error')
-    }
-  }
   return (
     <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3">
       <button onClick={back} className={ROUND_BTN} aria-label={t('outfit.back')}><PrevIcon className="h-5 w-5" /></button>
       <Link to={`/brands/${brand.id}`} className="justify-self-center text-ink hover:opacity-70" aria-label={t('outfit.visitBrand', { brand: brand.name })}>
         <BrandWordmark brand={brand} size="text-lg sm:text-xl" />
       </Link>
-      <button onClick={share} className={ROUND_BTN} aria-label={t('outfit.share')}><Share2 className="h-[1.1rem] w-[1.1rem]" /></button>
+      <button onClick={() => setSharing(true)} className={ROUND_BTN} aria-label={t('outfit.share')}><Share2 className="h-[1.1rem] w-[1.1rem]" /></button>
+      {sharing && <ShareSheet name={product.name} title={`${product.name} · ${brand.name}`} onClose={() => setSharing(false)} />}
     </div>
   )
 }

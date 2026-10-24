@@ -66,6 +66,12 @@ export default {
     share: 'Share',
     linkCopied: 'Link copied',
     shareFailed: "Couldn't share the link",
+    shareTitle: 'Share',
+    shareScan: 'Scan with a phone camera to open this page',
+    shareCopy: 'Copy link',
+    shareMore: 'More options',
+    shareDownload: 'Save QR code',
+    shareQrAlt: 'QR code for {name}',
   },
   accounts: {
     title: 'Accounts',

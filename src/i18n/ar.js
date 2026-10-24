@@ -80,6 +80,12 @@ export default {
     share: 'مشاركة',
     linkCopied: 'تم نسخ الرابط',
     shareFailed: 'تعذّرت مشاركة الرابط',
+    shareTitle: 'مشاركة',
+    shareScan: 'امسح الرمز بكاميرا الهاتف لفتح هذه الصفحة',
+    shareCopy: 'نسخ الرابط',
+    shareMore: 'خيارات أخرى',
+    shareDownload: 'حفظ رمز QR',
+    shareQrAlt: 'رمز QR لـ {name}',
   },
   accounts: {
     title: 'الحسابات',

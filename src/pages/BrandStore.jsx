@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, PackageSearch, Store } from 'lucide-react'
+import { ArrowLeft, PackageSearch, Share2, Store } from 'lucide-react'
+import { resolveImage } from '../data/images.js'
 import ProductCard from '../components/ProductCard.jsx'
-import BrandWordmark, { BrandLogo, wordmarkFont } from '../components/BrandWordmark.jsx'
+import BrandWordmark from '../components/BrandWordmark.jsx'
 import RateOnGoogle from '../components/RateOnGoogle.jsx'
+import ShareSheet from '../components/ShareSheet.jsx'
 import { EmptyState, PageLoader } from '../components/ui.jsx'
 import { useStore } from '../store/StoreContext.jsx'
 import { CATEGORIES, categoryLabel } from '../data/taxonomy.js'
@@ -11,9 +13,36 @@ import { sortProducts } from '../lib/catalog.js'
 import { cx } from '../lib/format.js'
 import { t } from '../i18n/core.js'
 
+// The bio is set in the brand name's typeface: the `.display` heading next to an uploaded
+// logo, or the brand's own wordmark weight and width otherwise — at a readable size.
+const NAME_FONT = 'font-display text-xl not-italic sm:text-2xl'
+const nameFontStyle = (brand) => {
+  if (brand.logoUpload) return { fontStretch: '68%', fontWeight: 800 }
+  const { stretch = 100, weight = 700 } = brand.wordmark ?? {}
+  return { fontStretch: `${stretch}%`, fontWeight: weight }
+}
+
+// Logos come in any shape and size. Each one keeps its own aspect ratio, is centred in the
+// banner, shrinks to fit inside it and is never cropped or enlarged past its own pixel size.
+// SVGs may have no pixel size of their own, so they fill the box (still contained).
+const isSvg = (src) => /^data:image\/svg|\.svg(\?|#|$)/i.test(src)
+function BannerLogo({ brand }) {
+  const src = resolveImage(brand.logoUpload, 1200)
+  return (
+    <div className="absolute inset-0 flex items-center justify-center px-[10%] py-[12%] sm:px-[18%]">
+      <img
+        src={src}
+        alt={`${brand.name} logo`}
+        className={cx('block object-contain', isSvg(src) ? 'h-full w-full' : 'h-auto max-h-full w-auto max-w-full')}
+      />
+    </div>
+  )
+}
+
 export default function BrandStore() {
   const { brandId } = useParams()
   const { ready, brandById, publicProducts } = useStore()
+  const [sharing, setSharing] = useState(false)
   const brand = brandById[brandId]
   const [cat, setCat] = useState('all')
 
@@ -34,20 +63,48 @@ export default function BrandStore() {
 
   return (
     <div>
-      {/* Brand header: logo (or wordmark), name, bio */}
-      <section className="mx-auto max-w-[1400px] px-5 pt-6 sm:px-10">
-        <Link to="/brands" className="eyebrow inline-flex items-center gap-2 text-ash hover:text-ink">
-          <ArrowLeft className="h-3.5 w-3.5" /> {t('home.allBrands')}
-        </Link>
-        <div className="mt-6 flex flex-col items-center rounded-2xl bg-white px-5 py-10 text-center ring-1 ring-ink/[0.07] sm:py-14">
-          {brand.logoUpload && <BrandLogo brand={brand} tile="h-28 w-28 rounded-2xl p-2 sm:h-36 sm:w-36 sm:p-3" />}
-          <h1 className={cx(brand.logoUpload && 'mt-6')}>
-            {brand.logoUpload ? <span className="display text-5xl sm:text-6xl">{brand.name}</span> : <BrandWordmark brand={brand} size="text-5xl sm:text-7xl" />}
-          </h1>
-          {brand.description && (
-            <p className="mt-5 max-w-2xl font-display text-lg leading-snug text-ash sm:text-xl" style={wordmarkFont(brand)}>{brand.description}</p>
+      {/* Campaign banner */}
+      <section className="relative">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-5 pt-6 sm:px-10">
+          <Link to="/brands" className="eyebrow inline-flex items-center gap-2 text-ash hover:text-ink">
+            <ArrowLeft className="h-3.5 w-3.5" /> {t('home.allBrands')}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSharing(true)}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_10px_rgba(18,18,17,0.12)] transition hover:bg-ink hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+            aria-label={t('outfit.share')}
+            title={t('outfit.share')}
+          >
+            <Share2 className="h-[1.1rem] w-[1.1rem]" />
+          </button>
+          {sharing && <ShareSheet name={brand.name} title={`${brand.name} · LOOKR`} onClose={() => setSharing(false)} />}
+        </div>
+        <div className="mx-auto mt-6 grid max-w-[1400px] grid-cols-12 gap-x-6 px-5 sm:px-10">
+          <div className="relative col-span-12 self-start">
+            <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[21/9]" style={brand.logoUpload ? undefined : { background: brand.accent }}>
+              {/* the brand's own logo takes the banner photo's place, with no colour, overlay or frame
+                  behind it; brands without a logo keep the plain banner colour */}
+              {brand.logoUpload ? <BannerLogo brand={brand} /> : <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />}
+              <span className="eyebrow absolute end-4 top-4 bg-bone px-2 py-1 text-[0.58rem]">{t('store.campaign')}</span>
+            </div>
+            {!brand.logoUpload && (
+              <BrandWordmark
+                brand={brand}
+                size="text-[16vw] sm:text-[11vw] lg:text-[8.5rem]"
+                className="absolute -bottom-6 start-4 z-10 text-bone mix-blend-difference sm:start-8 lg:-bottom-10"
+              />
+            )}
+          </div>
+          {(brand.logoUpload || brand.description || brand.googleReviewUrl) && (
+            <div className={cx('relative col-span-12 flex flex-wrap items-end justify-between gap-4', brand.logoUpload ? 'mt-14' : 'mt-16')}>
+              <div className="max-w-2xl">
+                {brand.logoUpload && <h1 className="display text-5xl sm:text-6xl">{brand.name}</h1>}
+                {brand.description && <p className={cx('leading-relaxed text-ash', NAME_FONT, brand.logoUpload && 'mt-4')} style={nameFontStyle(brand)}>{brand.description}</p>}
+              </div>
+              <RateOnGoogle brand={brand} />
+            </div>
           )}
-          <RateOnGoogle brand={brand} className="mt-6" />
         </div>
       </section>
 

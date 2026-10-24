@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, Search, Store } from 'lucide-react'
 import Img from '../components/Img.jsx'
-import BrandWordmark, { BrandCover } from '../components/BrandWordmark.jsx'
+import BrandWordmark from '../components/BrandWordmark.jsx'
 import { EmptyState, Eyebrow, PageLoader } from '../components/ui.jsx'
 import { useStore } from '../store/StoreContext.jsx'
 import { cx } from '../lib/format.js'
@@ -13,7 +13,7 @@ import { brandCategoryLabel } from '../data/taxonomy.js'
 const LAYOUTS = [
   { wrap: 'md:col-span-7', aspect: 'aspect-[5/4]', info: 'below' },
   { wrap: 'md:col-span-5 md:mt-24', aspect: 'aspect-[3/4]', info: 'below' },
-  { wrap: 'md:col-span-12', aspect: 'aspect-[16/9] md:aspect-[21/8]', info: 'below' },
+  { wrap: 'md:col-span-12', aspect: 'aspect-[16/9] md:aspect-[21/8]', info: 'side' },
   { wrap: 'md:col-span-5', aspect: 'aspect-[4/5]', info: 'below' },
   { wrap: 'md:col-span-7 md:-mt-0 md:pt-16', aspect: 'aspect-[4/3]', info: 'below' },
 ]
@@ -83,10 +83,28 @@ export default function Brands() {
             const L = LAYOUTS[i % LAYOUTS.length]
             const count = publicProducts.filter((p) => p.brandId === b.id).length
             const products = publicProducts.filter((p) => p.brandId === b.id).slice(0, 3)
+            if (L.info === 'side') {
+              return (
+                <Link key={b.id} to={`/brands/${b.id}`} className={cx('group relative block', L.wrap)}>
+                  <div className={cx('relative overflow-hidden', L.aspect)} style={{ background: b.accent }}>
+                    <Img src={b.campaign} alt={b.campaignAlt} w={1600} className="absolute inset-0 transition-transform duration-[1.2s] group-hover:scale-[1.04]" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-ink/20 to-transparent rtl:bg-gradient-to-l" />
+                    <div className="absolute inset-y-0 start-0 flex max-w-md flex-col justify-end p-6 text-bone sm:p-10">
+                      <span className="eyebrow text-bone/60">{String(i + 1).padStart(2, '0')} · {b.tagline} · {b.city}</span>
+                      <BrandWordmark brand={b} size="text-5xl sm:text-7xl" className="mt-3" />
+                      <p className="mt-4 hidden text-sm leading-relaxed text-bone/80 sm:block">{b.description}</p>
+                      <span className="eyebrow mt-6 inline-flex items-center gap-2">{t('brands.visitStore')} · {t('common.pieces', { n: count })} <ArrowUpRight className="h-4 w-4" /></span>
+                    </div>
+                  </div>
+                </Link>
+              )
+            }
             return (
               <Link key={b.id} to={`/brands/${b.id}`} className={cx('group relative block', L.wrap)}>
                 <div className="relative">
-                  <BrandCover brand={b} className={cx('rounded-2xl', L.aspect)} size="text-5xl sm:text-7xl" />
+                  <div className={cx('relative overflow-hidden', L.aspect)} style={{ background: b.accent }}>
+                    <Img src={b.campaign} alt={b.campaignAlt} w={1100} className="absolute inset-0 transition-transform duration-[1.2s] group-hover:scale-[1.04]" />
+                  </div>
                   {/* product cutouts peeking out of the frame */}
                   <div className="absolute -bottom-6 end-4 flex gap-2">
                     {products.map((p) => (

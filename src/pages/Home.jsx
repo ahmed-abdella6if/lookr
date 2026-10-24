@@ -164,19 +164,13 @@ function FeaturedProducts() {
             </p>
             <Link to="/shop" className="btn-outline mt-8">{t('home.shopAll')} <ArrowRight className="h-4 w-4" /></Link>
             {hero && (
-              <ProductCard product={hero} variant="float" index={1} aspect="aspect-[3/4]" className="mt-14 hidden lg:block" />
+              <ProductCard product={hero} aspect="aspect-[3/4]" className="mt-14 hidden lg:block" />
             )}
           </div>
-          <div className="col-span-12 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-8 lg:col-span-8 lg:grid-cols-3">
-            {hero && <ProductCard product={hero} variant="float" index={1} className="lg:hidden" />}
-            {list.map((p, i) => (
-              <ProductCard
-                key={p.id}
-                product={p}
-                index={i}
-                className={i % 3 === 1 ? 'lg:mt-20' : i % 3 === 2 ? 'lg:mt-8' : ''}
-                aspect={i === 0 ? 'aspect-[3/4]' : 'aspect-[4/5]'}
-              />
+          <div className="col-span-12 grid grid-cols-2 gap-3 sm:gap-5 lg:col-span-8 lg:grid-cols-3">
+            {hero && <ProductCard product={hero} className="lg:hidden" />}
+            {list.map((p) => (
+              <ProductCard key={p.id} product={p} />
             ))}
           </div>
         </div>

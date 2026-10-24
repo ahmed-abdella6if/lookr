@@ -152,8 +152,8 @@ export default function ProductDetail() {
         <h2 className="display text-5xl sm:text-6xl">{t('product.moreFrom')} <BrandWordmark brand={brand} size="text-[1em]" className="text-clay" /></h2>
         <Link to={`/brands/${brand.id}`} className="eyebrow hover:underline">{t('product.visitStore')}</Link>
       </div>
-      <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-8 lg:grid-cols-4">
-        {moreFromBrand.map((p, i) => <ProductCard key={p.id} product={p} index={i + 1} className={i % 2 ? 'lg:mt-10' : ''} />)}
+      <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        {moreFromBrand.map((p) => <ProductCard key={p.id} product={p} />)}
       </div>
     </section>
   )

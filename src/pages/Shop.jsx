@@ -193,9 +193,9 @@ export default function Shop() {
               {t('shop.noMatchesBody')}
             </EmptyState>
           ) : (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-14 sm:gap-x-7 xl:grid-cols-3">
-              {list.map((p, i) => (
-                <ProductCard key={p.id} product={p} index={i} showCategory className={i % 3 === 1 ? 'xl:mt-10' : ''} />
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
+              {list.map((p) => (
+                <ProductCard key={p.id} product={p} showCategory />
               ))}
               {list.length > 4 && (
                 <Link to="/product/nl-oversized-black-tee#complete-your-fit" className="group relative col-span-2 row-start-3 flex min-h-[260px] overflow-hidden bg-ink text-bone xl:col-span-3">

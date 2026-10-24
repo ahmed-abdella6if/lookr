@@ -7,6 +7,7 @@ import { useStore } from '../store/StoreContext.jsx'
 import WhatsAppField from '../components/WhatsAppField.jsx'
 import GoogleReviewField from '../components/GoogleReviewField.jsx'
 import { normalizeGoogleReviewUrl } from '../lib/googleReview.js'
+import { readImageFile } from '../lib/image.js'
 import { normalizeWhatsApp } from '../lib/whatsapp.js'
 import { useAuth } from '../store/AuthContext.jsx'
 import { cx, formatDate } from '../lib/format.js'
@@ -36,14 +37,17 @@ export default function BecomePartner() {
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   // the brand's own images only: a required cover photo and an optional logo
-  const onFile = (field) => (e) => {
+  // large photos are shrunk in the browser before upload
+  const onFile = (field) => async (e) => {
     const file = e.target.files?.[0]
     if (!file) return
-    if (!file.type.startsWith('image/')) return setErrors({ ...errors, [field]: t('validation.imageType') })
-    if (file.size > 1.5 * 1024 * 1024) return setErrors({ ...errors, [field]: t('validation.imageSize') })
-    const reader = new FileReader()
-    reader.onload = () => { setForm((f) => ({ ...f, [field]: reader.result })); setErrors((er) => ({ ...er, [field]: undefined })) }
-    reader.readAsDataURL(file)
+    try {
+      const src = await readImageFile(file)
+      setForm((f) => ({ ...f, [field]: src }))
+      setErrors((er) => ({ ...er, [field]: undefined }))
+    } catch (err) {
+      setErrors((er) => ({ ...er, [field]: t(err.message === 'type' ? 'validation.imageType' : 'validation.imageSize') }))
+    }
   }
 
   const submit = async (e) => {

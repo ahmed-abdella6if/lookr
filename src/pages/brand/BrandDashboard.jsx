@@ -17,6 +17,7 @@ import { t } from '../../i18n/core.js'
 import WhatsAppField from '../../components/WhatsAppField.jsx'
 import GoogleReviewField from '../../components/GoogleReviewField.jsx'
 import { normalizeGoogleReviewUrl } from '../../lib/googleReview.js'
+import { readImageFile } from '../../lib/image.js'
 import { normalizeWhatsApp } from '../../lib/whatsapp.js'
 
 const BASE = '/brand-dashboard'
@@ -327,12 +328,15 @@ function Profile({ brand }) {
   const [f, setF] = useState({ name: brand.name, tagline: brand.tagline, description: brand.description, logoUpload: brand.logoUpload ?? '', whatsapp: brand.whatsapp ? `+${brand.whatsapp}` : '', googleReviewUrl: brand.googleReviewUrl ?? '' })
   const [waError, setWaError] = useState(null)
   const [reviewError, setReviewError] = useState(null)
-  const onFile = (e) => {
+  const onFile = async (e) => {
     const file = e.target.files?.[0]
-    if (!file || file.size > 1.5 * 1024 * 1024) return notify(t('validation.imageSize'), 'error')
-    const r = new FileReader()
-    r.onload = () => setF((s) => ({ ...s, logoUpload: r.result }))
-    r.readAsDataURL(file)
+    if (!file) return
+    try {
+      const logoUpload = await readImageFile(file)
+      setF((s) => ({ ...s, logoUpload }))
+    } catch (err) {
+      notify(t(err.message === 'type' ? 'validation.imageType' : 'validation.imageSize'), 'error')
+    }
   }
   const preview = { ...brand, ...f, logoUpload: f.logoUpload || undefined }
   return (

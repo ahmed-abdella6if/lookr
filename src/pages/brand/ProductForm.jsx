@@ -3,6 +3,7 @@ import { Check, Star, Trash2, Upload, X } from 'lucide-react'
 import Img from '../../components/Img.jsx'
 import { CATEGORIES, COLORS, STYLES, categoryLabel, colorLabel, styleLabel } from '../../data/taxonomy.js'
 import { cx } from '../../lib/format.js'
+import { readImageFile } from '../../lib/image.js'
 import { t } from '../../i18n/core.js'
 
 const SIZE_SETS = {
@@ -13,7 +14,6 @@ const SIZE_SETS = {
 }
 const defaultSet = (cat) => (cat === 'jeans' ? 'waist' : cat === 'shoes' ? 'shoes' : cat === 'accessories' ? 'one' : 'letters')
 const FITS = ['oversized', 'boxy', 'relaxed', 'regular', 'straight', 'wide-leg', 'slim']
-const MAX_IMAGE = 1.5 * 1024 * 1024
 
 /**
  * Owners choose "Available" or "Sold out" instead of counting stock. An available piece is
@@ -27,18 +27,9 @@ export const stockFor = (available, previous) => (available === 'yes' ? (Number(
 let tempId = 0
 const newVariantId = () => `new-${Date.now().toString(36)}-${tempId++}`
 
+// large photos are shrunk in the browser; only files that can't be read or shrunk fail
 const readFiles = (files) =>
-  Promise.all(
-    [...files].map(
-      (file) =>
-        new Promise((resolve) => {
-          if (file.size > MAX_IMAGE) return resolve({ error: file.name })
-          const reader = new FileReader()
-          reader.onload = () => resolve({ src: reader.result })
-          reader.readAsDataURL(file)
-        }),
-    ),
-  )
+  Promise.all([...files].map((file) => readImageFile(file).then((src) => ({ src }), () => ({ error: file.name }))))
 
 // Every field starts empty: the owner fills each one, nothing is preselected and no sample
 // image is attached. New products add their colours (each with its own photos) from swatches.

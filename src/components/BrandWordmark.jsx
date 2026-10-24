@@ -19,6 +19,31 @@ export function BrandLogo({ brand, className = '', tile = 'h-12 w-12 rounded-xl 
   )
 }
 
+/**
+ * The typeface of the brand's name in running text: the display face at the same width as
+ * the name (the brand's wordmark, or the condensed `.display` heading next to a logo).
+ */
+export function wordmarkFont(brand) {
+  const stretch = brand.logoUpload ? 68 : (brand.wordmark?.stretch ?? 100)
+  return { fontFamily: 'var(--font-display)', fontStretch: `${stretch}%`, fontWeight: 500 }
+}
+
+/**
+ * Where a brand used to show a banner photo: a soft panel with its logo centred, or its
+ * typographic wordmark when it has no logo. Size and shape come from `className`.
+ */
+export function BrandCover({ brand, className = '', size = 'text-4xl sm:text-5xl' }) {
+  return (
+    <div className={cx('flex items-center justify-center overflow-hidden bg-[#f2f2ef] p-6', className)}>
+      {brand.logoUpload ? (
+        <img src={resolveImage(brand.logoUpload, 600)} alt={`${brand.name} logo`} className="h-[55%] w-[60%] object-contain mix-blend-multiply transition-transform duration-700 group-hover:scale-[1.04]" loading="lazy" />
+      ) : (
+        <BrandWordmark brand={brand} size={size} className="text-center text-ink transition-transform duration-700 group-hover:scale-[1.04]" />
+      )}
+    </div>
+  )
+}
+
 // Each brand has its own typographic wordmark built from the variable display face. A brand
 // that uploaded a logo shows it on a tile sized to the spot, followed by its name (`logoOnly`
 // leaves the name out where it is already written next to it).

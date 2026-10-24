@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, PackageSearch, Store } from 'lucide-react'
-import Img from '../components/Img.jsx'
 import ProductCard from '../components/ProductCard.jsx'
-import BrandWordmark, { BrandLogo } from '../components/BrandWordmark.jsx'
+import BrandWordmark, { BrandLogo, wordmarkFont } from '../components/BrandWordmark.jsx'
 import RateOnGoogle from '../components/RateOnGoogle.jsx'
 import { EmptyState, PageLoader } from '../components/ui.jsx'
 import { useStore } from '../store/StoreContext.jsx'
@@ -35,40 +34,20 @@ export default function BrandStore() {
 
   return (
     <div>
-      {/* Campaign banner */}
-      <section className="relative">
-        <div className="mx-auto max-w-[1400px] px-5 pt-6 sm:px-10">
-          <Link to="/brands" className="eyebrow inline-flex items-center gap-2 text-ash hover:text-ink">
-            <ArrowLeft className="h-3.5 w-3.5" /> {t('home.allBrands')}
-          </Link>
-        </div>
-        <div className="mx-auto mt-6 grid max-w-[1400px] grid-cols-12 gap-x-6 px-5 sm:px-10">
-          <div className="relative col-span-12 self-start">
-            <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[21/9]" style={{ background: brand.accent }}>
-              <Img src={brand.campaign} alt={brand.campaignAlt} w={1600} eager className="absolute inset-0" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
-              <span className="eyebrow absolute end-4 top-4 bg-bone px-2 py-1 text-[0.58rem]">{t('store.campaign')}</span>
-            </div>
-            {brand.logoUpload ? (
-              // an uploaded logo sits on a large tile overlapping the campaign photo
-              <BrandLogo brand={brand} tile="h-24 w-24 rounded-2xl p-2 sm:h-32 sm:w-32 sm:p-3" className="absolute -bottom-10 start-4 z-10 shadow-xl ring-4 ring-bone sm:start-8 lg:-bottom-12" />
-            ) : (
-              <BrandWordmark
-                brand={brand}
-                size="text-[16vw] sm:text-[11vw] lg:text-[8.5rem]"
-                className="absolute -bottom-6 start-4 z-10 text-bone mix-blend-difference sm:start-8 lg:-bottom-10"
-              />
-            )}
-          </div>
-          {(brand.logoUpload || brand.description || brand.googleReviewUrl) && (
-            <div className={cx('relative col-span-12 flex flex-wrap items-end justify-between gap-4', brand.logoUpload ? 'mt-14' : 'mt-16')}>
-              <div className="max-w-2xl">
-                {brand.logoUpload && <h1 className="display text-5xl sm:text-6xl">{brand.name}</h1>}
-                {brand.description && <p className={cx('text-sm leading-relaxed text-ash', brand.logoUpload && 'mt-4')}>{brand.description}</p>}
-              </div>
-              <RateOnGoogle brand={brand} />
-            </div>
+      {/* Brand header: logo (or wordmark), name, bio */}
+      <section className="mx-auto max-w-[1400px] px-5 pt-6 sm:px-10">
+        <Link to="/brands" className="eyebrow inline-flex items-center gap-2 text-ash hover:text-ink">
+          <ArrowLeft className="h-3.5 w-3.5" /> {t('home.allBrands')}
+        </Link>
+        <div className="mt-6 flex flex-col items-center rounded-2xl bg-white px-5 py-10 text-center ring-1 ring-ink/[0.07] sm:py-14">
+          {brand.logoUpload && <BrandLogo brand={brand} tile="h-28 w-28 rounded-2xl p-2 sm:h-36 sm:w-36 sm:p-3" />}
+          <h1 className={cx(brand.logoUpload && 'mt-6')}>
+            {brand.logoUpload ? <span className="display text-5xl sm:text-6xl">{brand.name}</span> : <BrandWordmark brand={brand} size="text-5xl sm:text-7xl" />}
+          </h1>
+          {brand.description && (
+            <p className="mt-5 max-w-2xl font-display text-lg leading-snug text-ash sm:text-xl" style={wordmarkFont(brand)}>{brand.description}</p>
           )}
+          <RateOnGoogle brand={brand} className="mt-6" />
         </div>
       </section>
 

@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import { BarChart, DashboardShell, Modal, Panel, SelectFilter, SidebarAccount, StatCard, Table } from '../../components/dashboard.jsx'
 import Img from '../../components/Img.jsx'
-import BrandWordmark from '../../components/BrandWordmark.jsx'
+import BrandWordmark, { BrandCover, wordmarkFont } from '../../components/BrandWordmark.jsx'
 import { ColorChip, EmptyState, StatusBadge } from '../../components/ui.jsx'
 import ProductForm, { emptyProduct, fromFormState, toFormState } from './ProductForm.jsx'
 import { useStore } from '../../store/StoreContext.jsx'
@@ -58,7 +58,6 @@ function Overview({ brand, scope }) {
   return (
     <div className="space-y-6">
       <div className="relative overflow-hidden bg-ink p-6 text-bone sm:p-8">
-        <Img src={brand.campaign} alt="" w={900} className="absolute inset-y-0 end-0 w-1/2 opacity-40" />
         <div className="relative">
           <p className="eyebrow text-bone/50">{t('brandDash.welcome')}</p>
           <BrandWordmark brand={brand} size="text-5xl sm:text-6xl" className="mt-3 block" />
@@ -376,14 +375,10 @@ function Profile({ brand }) {
         </form>
       </Panel>
       <Panel title={t('brandDash.preview')}>
-        <div className="relative aspect-[4/5]" style={{ background: brand.accent }}>
-          <Img src={brand.campaign} alt="" w={700} className="absolute inset-0" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
-          <div className="absolute bottom-5 start-5 end-5 text-bone">
-            <span className="eyebrow text-bone/60">{f.tagline}</span>
-            <div className="mt-2"><BrandWordmark brand={{ ...preview, name: f.name.toUpperCase() }} size="text-4xl" /></div>
-            <p className="mt-2 line-clamp-3 text-xs text-bone/80">{f.description}</p>
-          </div>
+        <div className="p-5">
+          <BrandCover brand={{ ...preview, name: f.name.toUpperCase() }} className="aspect-[4/3] rounded-2xl" />
+          <span className="eyebrow mt-4 block text-stone">{f.tagline}</span>
+          <p className="mt-2 line-clamp-3 text-sm text-ash" style={wordmarkFont(preview)}>{f.description}</p>
         </div>
       </Panel>
     </div>

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Plus } from 'lucide-react'
 import Img from '../components/Img.jsx'
 import ProductCard from '../components/ProductCard.jsx'
-import BrandWordmark from '../components/BrandWordmark.jsx'
+import BrandWordmark, { BrandCover } from '../components/BrandWordmark.jsx'
 import { SectionTitle, Eyebrow } from '../components/ui.jsx'
 import { useStore } from '../store/StoreContext.jsx'
 import { formatEGP } from '../lib/format.js'
@@ -109,14 +109,12 @@ function BrandTile({ brand, className = '', aspect = 'aspect-[4/5]', index }) {
   const count = publicProducts.filter((p) => p.brandId === brand.id).length
   return (
     <Link to={`/brands/${brand.id}`} className={`group relative block ${className}`}>
-      <div className={`relative overflow-hidden ${aspect}`} style={{ background: brand.accent }}>
-        <Img src={brand.campaign} alt={brand.campaignAlt} w={1000} className="absolute inset-0 transition-transform duration-[1.2s] group-hover:scale-[1.05]" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-transparent" aria-hidden="true" />
-        <span className="eyebrow absolute start-4 top-4 bg-bone px-2 py-1 text-[0.58rem]">{String(index + 1).padStart(2, '0')} — {brand.tagline}</span>
-        <BrandWordmark brand={brand} size="text-3xl sm:text-5xl" className="absolute bottom-5 start-5 text-bone" />
+      <div className="relative">
+        <BrandCover brand={brand} className={`rounded-2xl ${aspect}`} size="text-4xl sm:text-6xl" />
+        <span className="eyebrow absolute start-4 top-4 bg-white px-2 py-1 text-[0.58rem]">{String(index + 1).padStart(2, '0')} — {brand.tagline}</span>
       </div>
       <div className="mt-4 flex items-start justify-between gap-6">
-        <p className="max-w-md text-sm leading-relaxed text-ash">{brand.description.split('.')[0]}.</p>
+        <p className="max-w-md text-sm leading-relaxed text-ash">{brand.logoUpload && <span className="font-semibold text-ink">{brand.name} · </span>}{brand.description.split('.')[0]}.</p>
         <span className="eyebrow flex shrink-0 items-center gap-1.5 whitespace-nowrap pt-0.5 text-ink">
           {t('common.pieces', { n: count })} <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </span>

@@ -62,8 +62,114 @@ describe('owner A cannot read brand B private data', () => {
     })
   })
 
-  it('A still sees B\'s public catalogue like any shopper', async () => {
-    await asA(async () => expect(await t.rows('select 1 from public.products where id = $1', [publicB])).toHaveLength(1))
+})
+
+describe("owner A cannot see brand B at all, even B's public catalogue", () => {
+  it("B's brand row is absent from the directory and brand pages", async () => {
+    await asA(async () => {
+      expect(await t.rows('select 1 from public.brands where id = $1', [brandB])).toEqual([])
+      expect(await t.rows(`select 1 from public.brands where slug = 'studio-form'`)).toEqual([])
+      const visible = await t.rows('select id from public.brands')
+      expect(visible.map((r) => r.id)).toEqual([brandA])
+    })
+  })
+
+  it("B's active products, variants and images are absent (direct id, listing, search, filters)", async () => {
+    const publicVariantB = await id('select id from public.product_variants where product_id = $1 limit 1', [publicB])
+    await asA(async () => {
+      expect(await t.rows('select 1 from public.products where id = $1', [publicB])).toEqual([])
+      expect(await t.rows(`select 1 from public.products where slug = 'sf-beige-relaxed-cargo'`)).toEqual([])
+      expect(await t.rows(`select 1 from public.products where brand_id = $1`, [brandB])).toEqual([])
+      expect(await t.rows(`select 1 from public.products where name ilike '%cargo%' and brand_id <> $1`, [brandA])).toEqual([])
+      expect(await t.rows(`select 1 from public.product_images where product_id = $1`, [publicB])).toEqual([])
+      if (publicVariantB) expect(await t.rows('select 1 from public.product_variants where id = $1', [publicVariantB])).toEqual([])
+      // the whole catalogue A can read is brand A's
+      const brands = await t.rows('select distinct brand_id from public.products')
+      expect(brands.map((r) => r.brand_id)).toEqual([brandA])
+      expect((await t.rows('select distinct brand_id from public.product_images i join public.products p on p.id = i.product_id')).map((r) => r.brand_id)).toEqual([brandA])
+    })
+  })
+
+  it('the storefront view and the recommendation RPC return nothing of brand B', async () => {
+    await asA(async () => {
+      expect(await t.rows('select 1 from public.storefront_products where brand_id = $1', [brandB])).toEqual([])
+      expect((await t.rows('select distinct brand_id from public.storefront_products')).map((r) => r.brand_id)).toEqual([brandA])
+      const cats = (await t.rows('select distinct category_id from public.products')).map((r) => r.category_id)
+      expect(await t.rows('select id from public.recommendation_candidates($1, $2)', [brandB, ['trousers', 'tshirts', 'jeans', 'jackets', 'shirts']])).toEqual([])
+      const own = await t.rows('select brand_id from public.recommendation_candidates($1, $2)', [brandA, cats])
+      expect(own.length).toBeGreaterThan(0)
+      expect(own.every((r) => r.brand_id === brandA)).toBe(true)
+    })
+  })
+
+  it("storage API reads: A lists only its own brand's folders", async () => {
+    await t.db.exec(`insert into storage.objects (bucket_id, name) values
+      ('product-images', '${brandA}/p/a.jpg'), ('product-images', '${brandB}/p/b.jpg'), ('brand-assets', '${brandB}/logo.png')`)
+    await asA(async () => {
+      const names = (await t.rows(`select name from storage.objects`)).map((r) => r.name)
+      expect(names).toEqual([`${brandA}/p/a.jpg`])
+    })
+    await t.as('anon', null, async () => {
+      expect((await t.rows(`select name from storage.objects`)).length).toBe(3) // unchanged for visitors
+    })
+  })
+
+  it('B equally sees only brand B, including its own hidden product', async () => {
+    await t.as('authenticated', OWNER_B, async () => {
+      expect((await t.rows('select id from public.brands')).map((r) => r.id)).toEqual([brandB])
+      expect((await t.rows('select distinct brand_id from public.products')).map((r) => r.brand_id)).toEqual([brandB])
+      expect(await t.rows('select 1 from public.products where id = $1', [hiddenB])).toHaveLength(1)
+      expect(await t.rows('select 1 from public.product_variants where id = $1', [variantB])).toHaveLength(1)
+    })
+  })
+
+  it('an owner of a suspended brand still sees and manages only their own brand', async () => {
+    await t.db.exec(`update public.brands set status = 'suspended' where id = '${brandB}'`)
+    try {
+      await t.as('authenticated', OWNER_B, async () => {
+        expect((await t.rows('select id from public.brands')).map((r) => r.id)).toEqual([brandB])
+        expect(await t.rows('select 1 from public.products where brand_id = $1', [brandA])).toEqual([])
+        expect(await affected('update public.product_variants set stock = 2 where id = $1', [variantB])).toBe(1)
+      })
+    } finally {
+      await t.db.exec(`update public.brands set status = 'approved' where id = '${brandB}'`)
+    }
+  })
+
+  it('A cannot widen its view by claiming B, becoming admin or joining B', async () => {
+    await asA(async () => {
+      await expect(t.rows(`update public.profiles set role = 'admin' where id = $1`, [OWNER_A])).rejects.toThrow()
+      await expect(t.rows('insert into public.brand_members (brand_id, user_id) values ($1, $2)', [brandB, OWNER_A])).rejects.toThrow(/row-level security/)
+      expect(await affected('update public.brand_members set brand_id = $1 where user_id = $2', [brandB, OWNER_A])).toBe(0)
+      expect(await affected('update public.brands set applied_by = $2 where id = $1', [brandB, OWNER_A])).toBe(0)
+      expect(await t.rows('select 1 from public.products where brand_id = $1', [brandB])).toEqual([])
+    })
+    expect((await t.rows('select role from public.profiles where id = $1', [OWNER_A]))[0].role).not.toBe('admin')
+  })
+})
+
+describe('everyone else keeps the full public catalogue', () => {
+  it('a shopper sees every approved brand and B\'s active products, but not B\'s hidden one', async () => {
+    await t.as('authenticated', SHOPPER, async () => {
+      expect(await t.rows('select 1 from public.products where id = $1', [publicB])).toHaveLength(1)
+      expect(await t.rows('select 1 from public.products where id = $1', [hiddenB])).toEqual([])
+      expect((await t.rows('select distinct brand_id from public.products')).length).toBeGreaterThan(2)
+      expect((await t.rows(`select id from public.brands where status = 'approved'`)).length).toBeGreaterThan(2)
+      expect((await t.rows('select id from public.recommendation_candidates($1, $2)', [brandB, ['trousers', 'tshirts', 'jeans', 'jackets', 'shirts']])).length).toBeGreaterThan(0)
+    })
+  })
+
+  it('an admin who is also a brand member keeps full access', async () => {
+    await t.db.exec(`insert into public.brand_members (brand_id, user_id) values ('${brandA}', '${ADMIN}')`)
+    try {
+      await t.as('authenticated', ADMIN, async () => {
+        expect((await t.rows('select distinct brand_id from public.products')).length).toBeGreaterThan(2)
+        expect(await t.rows('select 1 from public.products where id = $1', [hiddenB])).toHaveLength(1)
+        expect(await t.rows('select 1 from public.brands where id = $1', [brandB])).toHaveLength(1)
+      })
+    } finally {
+      await t.db.exec(`delete from public.brand_members where user_id = '${ADMIN}'`)
+    }
   })
 })
 

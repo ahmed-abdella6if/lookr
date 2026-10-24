@@ -254,7 +254,7 @@ export default function ProductForm({ initial, onSubmit, onCancel, submitLabel }
     if (!f.style) er.style = t('validation.style')
     if (!f.fit) er.fit = t('validation.fit')
     if (f.material.trim().length < 2) er.material = t('validation.material')
-    if (f.description.trim().length < 10) er.description = t('validation.productDescription')
+    if (!f.description.trim()) er.description = t('validation.productDescription')
     if (!f.sizes.length) er.sizes = t('validation.sizes')
     if (legacy) {
       if (!f.imageSrc) er.image = t('validation.productImage')

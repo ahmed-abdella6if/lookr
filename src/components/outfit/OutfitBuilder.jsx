@@ -15,10 +15,8 @@ import { isRTL, t } from '../../i18n/core.js'
 const TEAL = 'bg-[#1f6b6d] text-white'
 const TEAL_TEXT = 'text-[#1f6b6d]'
 const STAGE = 'bg-[#f2f2ef]'
-// phones: each slot takes about a fifth of the screen; larger screens keep a photo ratio
-const SLOT_SIZE = 'h-[clamp(128px,21svh,230px)] sm:h-auto sm:aspect-[10/7] lg:aspect-[16/10]'
 const CARD = 'rounded-[28px] bg-white shadow-[0_1px_2px_rgba(18,18,17,0.04),0_12px_32px_-18px_rgba(18,18,17,0.18)] ring-1 ring-ink/[0.05]'
-const ROUND_BTN = 'flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_10px_rgba(18,18,17,0.12)] transition hover:bg-ink hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal'
+const ROUND_BTN = 'flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow-[0_2px_10px_rgba(18,18,17,0.12)] transition hover:bg-ink hover:text-bone focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal'
 
 // "previous" sits at the start and "next" at the end, in both reading directions
 const PrevIcon = (p) => <ChevronLeft {...p} className={cx(p.className, 'rtl:rotate-180')} />
@@ -43,13 +41,9 @@ function Toolbar({ product, brand }) {
     }
   }
   return (
-    <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 sm:gap-3">
+    <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3">
       <button onClick={back} className={ROUND_BTN} aria-label={t('outfit.back')}><PrevIcon className="h-5 w-5" /></button>
-      <div className="min-w-0 text-center sm:hidden">
-        <p className="truncate text-sm font-semibold leading-tight text-ink">{t('outfit.title')}</p>
-        <p className="truncate text-[0.7rem] leading-tight text-ash">{t('outfit.subtitle')}</p>
-      </div>
-      <Link to={`/brands/${brand.id}`} className="hidden justify-self-center text-ink hover:opacity-70 sm:block" aria-label={t('outfit.visitBrand', { brand: brand.name })}>
+      <Link to={`/brands/${brand.id}`} className="justify-self-center text-ink hover:opacity-70" aria-label={t('outfit.visitBrand', { brand: brand.name })}>
         <BrandWordmark brand={brand} size="text-lg sm:text-xl" />
       </Link>
       <button onClick={share} className={ROUND_BTN} aria-label={t('outfit.share')}><Share2 className="h-[1.1rem] w-[1.1rem]" /></button>
@@ -59,7 +53,7 @@ function Toolbar({ product, brand }) {
 
 function Banner() {
   return (
-    <div className="hidden items-center gap-4 rounded-2xl bg-teal-soft/45 px-5 py-4 sm:flex">
+    <div className="flex items-center gap-4 rounded-2xl bg-teal-soft/45 px-5 py-4">
       <span className={cx('flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white', TEAL_TEXT)}><Shirt className="h-5 w-5" strokeWidth={1.6} /></span>
       <div className="min-w-0">
         <p className="text-[1.05rem] font-semibold leading-snug text-ink">{t('outfit.title')}</p>
@@ -95,7 +89,7 @@ function Slot({ slot, list, piece, onStep, brand }) {
 
   if (!piece) {
     return (
-      <div className={cx('flex flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-ink/15 px-6 text-center', SLOT_SIZE, STAGE)}>
+      <div className={cx('flex aspect-[10/7] flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-ink/15 px-6 text-center lg:aspect-[16/10]', STAGE)}>
         <Store className="h-6 w-6 text-stone" strokeWidth={1.5} />
         <p className="max-w-xs text-sm text-ash">{t(slot === 'top' ? 'outfit.noTops' : 'outfit.noBottoms', { brand: brand.name })}</p>
         <Link to={`/brands/${brand.id}`} className={cx('text-xs font-semibold underline underline-offset-4', TEAL_TEXT)}>{t('outfit.visitBrand', { brand: brand.name })}</Link>
@@ -105,15 +99,14 @@ function Slot({ slot, list, piece, onStep, brand }) {
 
   const slotName = t(`outfit.slot.${slot}`)
   return (
+    <div className="relative" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
     <div
-      className={cx('group relative overflow-hidden rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-teal', SLOT_SIZE, STAGE)}
+      className={cx('group relative aspect-[10/7] overflow-hidden rounded-3xl outline-none focus-visible:ring-2 focus-visible:ring-teal lg:aspect-[16/10]', STAGE)}
       role="group"
       aria-roledescription={t('outfit.carousel')}
       aria-label={`${slotName}: ${piece.product.name}${count > 1 ? ` — ${t('outfit.position', { n: index + 1, total: count })}` : ''}`}
       tabIndex={count > 1 ? 0 : -1}
       onKeyDown={onKeyDown}
-      onTouchStart={onTouchStart}
-      onTouchEnd={onTouchEnd}
     >
       <div key={`${piece.product.id}-${piece.variant?.id ?? piece.colorKey}`} className="absolute inset-0 animate-fade-in">
         {image ? (
@@ -123,7 +116,7 @@ function Slot({ slot, list, piece, onStep, brand }) {
             w={900}
             eager
             blend={image.kind === 'cutout'}
-            className="absolute inset-[5%] sm:inset-[6%]"
+            className="absolute inset-[7%] sm:inset-[6%]"
             imgClassName={cx('object-contain', image.kind !== 'cutout' && 'rounded-2xl')}
           />
         ) : (
@@ -131,6 +124,13 @@ function Slot({ slot, list, piece, onStep, brand }) {
         )}
       </div>
 
+      <span className={cx('absolute bottom-3 start-3 z-10 rounded-full px-3 py-1 text-[0.7rem] font-semibold', TEAL)}>{categorySingular(piece.product.category)}</span>
+      {count > 1 && (
+        <span className="absolute bottom-3 end-3 z-10 rounded-full bg-ink/10 px-2.5 py-1 text-[0.7rem] font-semibold tabular-nums text-ash" aria-hidden="true">
+          <span dir="ltr">{index + 1}/{count}</span>
+        </span>
+      )}
+    </div>
       {count > 1 && (
         <>
           <button onClick={() => onStep(-1)} aria-label={t('outfit.prev', { slot: slotName })} className={cx(ROUND_BTN, 'absolute start-3 top-1/2 z-10 -translate-y-1/2')}>
@@ -141,26 +141,19 @@ function Slot({ slot, list, piece, onStep, brand }) {
           </button>
         </>
       )}
-
-      <span className={cx('absolute bottom-3 start-3 z-10 rounded-full px-3 py-1 text-[0.7rem] font-semibold', TEAL)}>{categorySingular(piece.product.category)}</span>
-      {count > 1 && (
-        <span className="absolute bottom-3 end-3 z-10 rounded-full bg-ink/10 px-2.5 py-1 text-[0.7rem] font-semibold tabular-nums text-ash" aria-hidden="true">
-          <span dir="ltr">{index + 1}/{count}</span>
-        </span>
-      )}
     </div>
   )
 }
 
 function OutfitCard({ lists, pieces, dispatch, brand }) {
   return (
-    <div id="complete-your-fit" className={cx(CARD, 'scroll-mt-24 p-2 sm:p-4')} aria-label={t('outfit.cardLabel')} role="region">
+    <div id="complete-your-fit" className={cx(CARD, 'scroll-mt-24 p-3 sm:p-4')} aria-label={t('outfit.cardLabel')} role="region">
       {SLOTS.map((slot, i) => (
         <div key={slot}>
           {i === 1 && (
-            <div className="relative z-20 -my-4 flex justify-center sm:-my-5" aria-hidden="true">
-              <span className={cx('flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-[0_2px_10px_rgba(18,18,17,0.12)] ring-4 ring-white sm:h-10 sm:w-10 sm:ring-[6px]', TEAL_TEXT)}>
-                <span className={cx('flex h-6 w-6 items-center justify-center rounded-full sm:h-7 sm:w-7', TEAL)}><Plus className="h-4 w-4" strokeWidth={2.5} /></span>
+            <div className="relative z-20 -my-5 flex justify-center" aria-hidden="true">
+              <span className={cx('flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-[0_2px_10px_rgba(18,18,17,0.12)] ring-[6px] ring-white', TEAL_TEXT)}>
+                <span className={cx('flex h-7 w-7 items-center justify-center rounded-full', TEAL)}><Plus className="h-4 w-4" strokeWidth={2.5} /></span>
               </span>
             </div>
           )}
@@ -184,17 +177,17 @@ function Summary({ pieces, issues, showIssues, onAdd }) {
   const full = selected.length === 2
   const blocked = selected.some((x) => issues[x.slot].includes('soldOut'))
   return (
-    <section className={cx(CARD, 'p-4 sm:p-6')} aria-label={t('outfit.summaryLabel')} aria-live="polite">
-      <div className="flex items-center justify-between gap-4 sm:items-start">
+    <section className={cx(CARD, 'p-5 sm:p-6')} aria-label={t('outfit.summaryLabel')} aria-live="polite">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold text-ink sm:text-[1.05rem]">{full ? t('outfit.fullOutfit') : t('common.total')}</p>
-          <p className={cx('mt-1 text-xl font-bold leading-none tabular-nums sm:text-[1.7rem]', TEAL_TEXT)}>{formatEGP(total)}</p>
+          <p className="text-[1.05rem] font-semibold text-ink">{full ? t('outfit.fullOutfit') : t('common.total')}</p>
+          <p className={cx('mt-1 text-[1.7rem] font-bold leading-none tabular-nums', TEAL_TEXT)}>{formatEGP(total)}</p>
         </div>
         <div className="flex gap-2">
           {selected.map(({ slot, piece }) => {
             const img = pieceImage(piece)
             return (
-              <div key={slot} className={cx('h-11 w-11 overflow-hidden rounded-xl sm:h-[4.5rem] sm:w-[4.5rem] sm:rounded-2xl', STAGE)}>
+              <div key={slot} className={cx('h-16 w-16 overflow-hidden rounded-2xl sm:h-[4.5rem] sm:w-[4.5rem]', STAGE)}>
                 {img && <Img src={img.src} alt="" w={200} blend={img.kind === 'cutout'} className="h-full w-full" imgClassName="object-contain p-1.5" />}
               </div>
             )
@@ -202,14 +195,14 @@ function Summary({ pieces, issues, showIssues, onAdd }) {
         </div>
       </div>
 
-      <div className={cx('mt-3 grid gap-4 border-t border-ink/[0.07] pt-3 sm:mt-5 sm:pt-4', full && 'grid-cols-2 divide-x divide-ink/[0.08] rtl:divide-x-reverse')}>
+      <div className={cx('mt-5 grid gap-4 border-t border-ink/[0.07] pt-4', full && 'grid-cols-2 divide-x divide-ink/[0.08] rtl:divide-x-reverse')}>
         {selected.map(({ slot, piece }, i) => {
           const issue = showIssues[slot] ? issues[slot][0] : issues[slot].includes('soldOut') ? 'soldOut' : null
           return (
             <div key={slot} className={cx('min-w-0', full && (i === 0 ? 'pe-4' : 'ps-4'))}>
-              <p className="truncate text-xs font-medium text-ink sm:text-sm" title={piece.product.name}>{piece.product.name}</p>
-              <p className={cx('mt-0.5 text-xs font-semibold tabular-nums sm:text-sm', TEAL_TEXT)}>{formatEGP(piece.product.price)}</p>
-              <p className={cx('mt-1 flex-wrap items-center gap-x-1.5 text-xs text-ash', issue ? 'flex' : 'hidden sm:flex')}>
+              <p className="truncate text-sm font-medium text-ink" title={piece.product.name}>{piece.product.name}</p>
+              <p className={cx('mt-0.5 text-sm font-semibold tabular-nums', TEAL_TEXT)}>{formatEGP(piece.product.price)}</p>
+              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-ash">
                 {piece.colorName && <ColorChip name={piece.colorName} hex={piece.hex} />}
                 {piece.colorName && <span aria-hidden="true">·</span>}
                 {issue ? <span className="text-clay">{issueText(issue)}</span> : piece.size ? t('cart.sizeX', { size: piece.size === 'One size' ? t('product.oneSize') : piece.size }) : <span>{t('outfit.sizeNotChosen')}</span>}
@@ -219,7 +212,7 @@ function Summary({ pieces, issues, showIssues, onAdd }) {
         })}
       </div>
 
-      <button onClick={() => onAdd(selected.map((x) => x.slot))} disabled={blocked && selected.length === 1} className={cx('mt-3 flex h-12 w-full sm:mt-5 sm:h-[3.25rem] items-center justify-center gap-2.5 rounded-2xl text-[0.95rem] font-semibold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-50', TEAL)}>
+      <button onClick={() => onAdd(selected.map((x) => x.slot))} disabled={blocked && selected.length === 1} className={cx('mt-5 flex h-[3.25rem] w-full items-center justify-center gap-2.5 rounded-2xl text-[0.95rem] font-semibold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal disabled:opacity-50', TEAL)}>
         <ShoppingBag className="h-5 w-5" strokeWidth={1.8} />
         {full ? t('outfit.addOutfit') : blocked ? t('product.soldOut') : t('outfit.addPiece')}
       </button>
@@ -406,11 +399,11 @@ export default function OutfitBuilder({ product, brand }) {
   }
 
   return (
-    <div className="mx-auto max-w-[1180px] px-3 pb-6 pt-3 sm:px-8 sm:pt-8">
+    <div className="mx-auto max-w-[1180px] px-4 pb-6 pt-5 sm:px-8 sm:pt-8">
       <h1 className="sr-only">{product.name} · {brand.name}</h1>
       <Toolbar product={product} brand={brand} />
-      <div className="mt-3 grid gap-3 sm:mt-5 sm:gap-5 lg:mt-8 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:items-start lg:gap-10 xl:gap-14">
-        <div className="space-y-3 sm:space-y-4">
+      <div className="mt-5 grid gap-5 lg:mt-8 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)] lg:items-start lg:gap-10 xl:gap-14">
+        <div className="space-y-4">
           <Banner />
           <OutfitCard lists={lists} pieces={pieces} dispatch={dispatch} brand={brand} />
         </div>

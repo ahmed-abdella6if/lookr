@@ -77,3 +77,12 @@ describe('brand cover images', () => {
     expect(rowToBrand({ slug: 'b', id: 'u', name: 'B', campaign_image: 'https://cdn.test/cover.jpg' }).campaign).toBe('https://cdn.test/cover.jpg')
   })
 })
+
+describe('product description', () => {
+  it('has no minimum length — only required', async () => {
+    const { readFileSync } = await import('node:fs')
+    const src = readFileSync(new URL('../src/pages/brand/ProductForm.jsx', import.meta.url), 'utf8')
+    expect(src).toMatch(/if \(!f\.description\.trim\(\)\) er\.description/)
+    expect(src).not.toMatch(/description\.trim\(\)\.length < \d+/)
+  })
+})

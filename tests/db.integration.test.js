@@ -622,3 +622,17 @@ describe('one brand per owner', () => {
     expect((await t.rows('select count(*)::int n from public.brand_members where user_id = $1', [OWNER]))[0].n).toBe(1)
   })
 })
+
+describe('brand description has no minimum length', () => {
+  const SHORT = '00000000-0000-0000-0000-000000000030'
+  const app = (description) => ({ name: 'Tiny Label', description, contact_name: 'Owner', email: 'owner@tiny.test', category: 'Contemporary', whatsapp: '+20 122 777 8888', campaign_image: 'https://example.test/cover.jpg' })
+  beforeAll(async () => { await t.db.exec(`insert into auth.users (id, email) values ('${SHORT}', 'tiny@brand.test')`) })
+
+  it('an empty description is still refused', async () => {
+    await t.as('authenticated', SHORT, () => expect(t.rows('select public.submit_brand_application($1)', [app('   ')])).rejects.toThrow(/Tell us a little about the brand/))
+  })
+  it('a short description is accepted', async () => {
+    const [row] = await t.as('authenticated', SHORT, () => t.rows('select (public.submit_brand_application($1)).description as d', [app('Tees.')]))
+    expect(row.d).toBe('Tees.')
+  })
+})

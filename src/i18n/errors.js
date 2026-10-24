@@ -12,6 +12,7 @@ const PATTERNS = [
   [/^You already manage a brand on LOOKR$|brand_members_one_brand_per_user|brands_one_live_brand_per_applicant/, () => t('errors.oneBrand')],
   [/^Upload a cover photo for your store$/, () => t('validation.coverImage')],
   [/^A brand with this name is already on LOOKR$/, () => t('errors.nameTaken')],
+  [/^Tell us a little (more )?about the brand/, () => t('validation.description')],
   [/^Please sign in to apply$/, () => t('errors.signInToApply')],
   [/^Enter a valid WhatsApp number/, () => t('errors.whatsappInvalid')],
   [/brands_whatsapp_format/, () => t('errors.whatsappInvalid')],

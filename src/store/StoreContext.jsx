@@ -51,20 +51,35 @@ export function StoreProvider({ children }) {
   }, [])
 
   // ─── loading (Supabase) ───────────────────────────────────────
+  // Only the newest load may land: a slow response for the previous account must never
+  // overwrite the catalogue of the account that is signed in now.
+  const loadSeq = useRef(0)
   const refresh = useCallback(async () => {
     if (!isSupabase) return
+    const seq = ++loadSeq.current
     try {
-      setMarket(await api.fetchMarketplace())
+      const data = await api.fetchMarketplace()
+      if (seq === loadSeq.current) setMarket(data)
     } catch (e) {
-      notify(t('toast.loadFailed', { msg: translateError(e.message) }), 'error')
+      if (seq === loadSeq.current) notify(t('toast.loadFailed', { msg: translateError(e.message) }), 'error')
     } finally {
-      setReady(true)
+      if (seq === loadSeq.current) setReady(true)
     }
   }, [notify])
 
   const userId = auth.user?.id
+  // a different account (or signing out) starts from an empty catalogue: what one account
+  // could see (e.g. a brand owner's hidden products, or other brands) never shows for the next
+  const shownFor = useRef(userId)
   useEffect(() => {
-    if (isSupabase && !auth.loading) refresh()
+    if (!isSupabase || auth.loading) return
+    if (shownFor.current !== userId) {
+      shownFor.current = userId
+      setMarket(EMPTY)
+      setBrandOrders({})
+      setReady(false)
+    }
+    refresh()
   }, [auth.loading, userId, refresh])
 
   // ─── outfit-matching configuration (database in Supabase mode, defaults in demo) ──

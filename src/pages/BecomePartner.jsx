@@ -50,7 +50,7 @@ export default function BecomePartner() {
     e.preventDefault()
     const er = {}
     if (form.name.trim().length < 2) er.name = t('validation.brandName')
-    if (form.description.trim().length < 20) er.description = t('validation.description')
+    if (!form.description.trim()) er.description = t('validation.description')
     if (form.contactName.trim().length < 2) er.contactName = t('validation.contactName')
     if (!/^\S+@\S+\.\S+$/.test(form.email)) er.email = t('validation.email')
     if (form.phone.replace(/\D/g, '').length < 8) er.phone = t('validation.phone')

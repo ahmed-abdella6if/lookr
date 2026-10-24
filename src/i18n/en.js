@@ -504,7 +504,7 @@ export default {
     address: 'Enter your street address',
     city: 'Choose a city',
     brandName: 'Enter your brand name',
-    description: 'Tell us a little more (20+ characters)',
+    description: 'Tell us a little about the brand.',
     contactName: 'Enter a contact name',
     category: 'Choose a category',
     imageSize: 'Please use images under 1.5 MB',

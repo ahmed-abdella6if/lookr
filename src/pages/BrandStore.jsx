@@ -24,13 +24,13 @@ const nameFontStyle = (brand) => {
 // Logos come in any shape and size. Each one is shown as uploaded (no frame, background or
 // shadow), keeps its own aspect ratio, is centred on phones and sits at the start (left; right
 // in Arabic) on larger screens, shrinks to fit and is never cropped or enlarged past its own
-// pixel size. It rests on the banner's bottom edge so the brand name overlaps it, as on KILN.
+// pixel size. The brand name follows below the banner, never over the logo.
 // SVGs may have no pixel size of their own, so they fill the box (still contained).
 const isSvg = (src) => /^data:image\/svg|\.svg(\?|#|$)/i.test(src)
 function BannerLogo({ brand }) {
   const src = resolveImage(brand.logoUpload, 1200)
   return (
-    <div className="absolute inset-0 flex items-end justify-center px-[5%] pt-[5%] sm:justify-start sm:pe-[10%] sm:ps-0 sm:pt-[4%]">
+    <div className="absolute inset-0 flex items-center justify-center p-[5%] sm:justify-start sm:py-[4%] sm:pe-[10%] sm:ps-0">
       <img
         src={src}
         alt={`${brand.name} logo`}
@@ -40,10 +40,11 @@ function BannerLogo({ brand }) {
   )
 }
 
-// The brand name straddles the banner's bottom edge (the KILN treatment) for every brand, in its
-// own wordmark style. Names that would run past the banner are shrunk to fit, measured on the
-// rendered text so wide wordmark styles and long names never wrap, clip or overflow.
-function BannerName({ brand }) {
+// The brand name in its own wordmark style. Without a logo it straddles the banner's bottom edge
+// (the KILN treatment); with a logo it sits below the banner, under a short teal rule. Names that
+// would run past the banner are shrunk to fit, measured on the rendered text so wide wordmark
+// styles and long names never wrap, clip or overflow.
+function BannerName({ brand, below = false }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
     const h1 = ref.current
@@ -63,8 +64,11 @@ function BannerName({ brand }) {
     return () => ro.disconnect()
   }, [brand.name, brand.wordmark])
   return (
-    <h1 ref={ref} className="absolute -bottom-6 start-4 z-10 whitespace-nowrap text-bone mix-blend-difference sm:start-8 lg:-bottom-10">
-      <BrandWordmark brand={{ ...brand, logoUpload: undefined }} size="text-[16vw] sm:text-[11vw] lg:text-[8.5rem]" />
+    <h1
+      ref={ref}
+      className={below ? 'whitespace-nowrap text-ink' : 'absolute -bottom-6 start-4 z-10 whitespace-nowrap text-bone mix-blend-difference sm:start-8 lg:-bottom-10'}
+    >
+      <BrandWordmark brand={{ ...brand, logoUpload: undefined }} size={below ? 'text-5xl sm:text-6xl lg:text-7xl' : 'text-[16vw] sm:text-[11vw] lg:text-[8.5rem]'} />
     </h1>
   )
 }
@@ -118,10 +122,16 @@ export default function BrandStore() {
               {brand.logoUpload ? <BannerLogo brand={brand} /> : <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />}
               <span className="eyebrow absolute end-4 top-4 bg-bone px-2 py-1 text-[0.58rem]">{t('store.campaign')}</span>
             </div>
-            <BannerName brand={brand} />
+            {!brand.logoUpload && <BannerName brand={brand} />}
           </div>
+          {brand.logoUpload && (
+            <div className="col-span-12 mt-8">
+              <span className="block h-[3px] w-10 bg-teal" aria-hidden="true" />
+              <div className="mt-4"><BannerName brand={brand} below /></div>
+            </div>
+          )}
           {(brand.logoUpload || brand.description || brand.googleReviewUrl) && (
-            <div className="relative col-span-12 mt-16 flex flex-wrap items-end justify-between gap-4">
+            <div className={cx('relative col-span-12 flex flex-wrap items-end justify-between gap-4', brand.logoUpload ? 'mt-4' : 'mt-16')}>
               <div className="max-w-2xl">
                 {brand.description && <p className={cx('leading-relaxed text-ash', NAME_FONT)} style={nameFontStyle(brand)}>{brand.description}</p>}
               </div>

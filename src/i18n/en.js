@@ -698,9 +698,9 @@ export default {
     contact: {
       title: 'Contact',
       lead: 'Questions about an order, a brand or partnering with us? We answer within one working day.',
-      p1: 'Email: hello@lookr.example',
-      p2: 'Phone: +20 100 000 0000 (Sun–Thu, 10:00–18:00)',
-      p3: 'Studio: Zamalek, Cairo',
+      p1: 'Email: lookr260@gmail.com',
+      p2: 'Phone: 01201025245',
+      p3: 'Location: coming soon',
     },
     shipping: {
       title: 'Shipping & returns',

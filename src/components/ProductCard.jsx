@@ -50,15 +50,18 @@ function StackedCard({ product, brand, className }) {
           <h3 className="mt-1.5 text-sm font-medium leading-snug text-ink sm:text-lg">{product.name}</h3>
           {/* the photo keeps to the bottom so photos line up across a row when names wrap differently */}
           <div className="mt-3 flex flex-1 flex-col justify-end">
-            <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#f2f2ef]">
+            {/* no panel colour: the photo sits straight on the card, and the blend (multiply, slightly
+                brightened) lets a photo's own light studio backdrop disappear into it. The zoom is on
+                the image itself so the blend still sees the card behind it. */}
+            <div className="relative aspect-[2/3] overflow-hidden rounded-xl sm:aspect-[3/4]">
               {main && (
                 <Img
                   src={main.src}
                   alt={main.alt}
                   w={800}
-                  blend={main.kind === 'cutout'}
-                  className="absolute inset-[6%] transition-transform duration-500 group-hover:scale-[1.04]"
-                  imgClassName="object-contain"
+                  blend
+                  className="absolute inset-[4%]"
+                  imgClassName="object-contain transition-transform duration-500 group-hover:scale-[1.04]"
                 />
               )}
               <Badges product={product} soldOut={soldOut} />

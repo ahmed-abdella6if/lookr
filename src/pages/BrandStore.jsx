@@ -40,11 +40,10 @@ function BannerLogo({ brand }) {
   )
 }
 
-// The brand name in its own wordmark style. Without a logo it straddles the banner's bottom edge
-// (the KILN treatment); with a logo it sits below the banner, under a short teal rule. Names that
-// would run past the banner are shrunk to fit, measured on the rendered text so wide wordmark
-// styles and long names never wrap, clip or overflow.
-function BannerName({ brand, below = false }) {
+// The brand name in its own wordmark style, always below the banner under a short teal rule
+// (with or without a logo). Names that would run past the page width are shrunk to fit, measured
+// on the rendered text so wide wordmark styles and long names never wrap, clip or overflow.
+function BannerName({ brand }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
     const h1 = ref.current
@@ -52,8 +51,7 @@ function BannerName({ brand, below = false }) {
     if (!text) return
     const fit = () => {
       text.style.fontSize = ''
-      const start = parseFloat(getComputedStyle(h1).insetInlineStart) || 0
-      const room = h1.parentElement.clientWidth - start * 2
+      const room = h1.parentElement.clientWidth
       const width = text.getBoundingClientRect().width
       if (width > room) text.style.fontSize = `${(parseFloat(getComputedStyle(text).fontSize) * room) / width}px`
     }
@@ -64,11 +62,8 @@ function BannerName({ brand, below = false }) {
     return () => ro.disconnect()
   }, [brand.name, brand.wordmark])
   return (
-    <h1
-      ref={ref}
-      className={below ? 'whitespace-nowrap text-ink' : 'absolute -bottom-6 start-4 z-10 whitespace-nowrap text-bone mix-blend-difference sm:start-8 lg:-bottom-10'}
-    >
-      <BrandWordmark brand={{ ...brand, logoUpload: undefined }} size={below ? 'text-5xl sm:text-6xl lg:text-7xl' : 'text-[16vw] sm:text-[11vw] lg:text-[8.5rem]'} />
+    <h1 ref={ref} className="whitespace-nowrap text-ink">
+      <BrandWordmark brand={{ ...brand, logoUpload: undefined }} size="text-5xl sm:text-6xl lg:text-7xl" />
     </h1>
   )
 }
@@ -116,22 +111,19 @@ export default function BrandStore() {
         </div>
         <div className="mx-auto mt-6 grid max-w-[1400px] grid-cols-12 gap-x-6 px-5 sm:px-10">
           <div className="relative col-span-12 self-start">
-            <div className={cx('relative overflow-hidden sm:aspect-[21/9]', brand.logoUpload ? 'aspect-square' : 'aspect-[4/5]')} style={brand.logoUpload ? undefined : { background: brand.accent }}>
+            <div className="relative aspect-square overflow-hidden sm:aspect-[21/9]" style={brand.logoUpload ? undefined : { background: brand.accent }}>
               {/* the brand's own logo takes the banner photo's place, with no colour, overlay or frame
                   behind it; brands without a logo keep the plain banner colour */}
               {brand.logoUpload ? <BannerLogo brand={brand} /> : <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />}
               <span className="eyebrow absolute end-4 top-4 bg-bone px-2 py-1 text-[0.58rem]">{t('store.campaign')}</span>
             </div>
-            {!brand.logoUpload && <BannerName brand={brand} />}
           </div>
-          {brand.logoUpload && (
-            <div className="col-span-12 mt-8">
-              <span className="block h-[3px] w-10 bg-teal" aria-hidden="true" />
-              <div className="mt-4"><BannerName brand={brand} below /></div>
-            </div>
-          )}
-          {(brand.logoUpload || brand.description || brand.googleReviewUrl) && (
-            <div className={cx('relative col-span-12 flex flex-wrap items-end justify-between gap-4', brand.logoUpload ? 'mt-4' : 'mt-16')}>
+          <div className="col-span-12 mt-8">
+            <span className="block h-[3px] w-10 bg-teal" aria-hidden="true" />
+            <div className="mt-4"><BannerName brand={brand} /></div>
+          </div>
+          {(brand.description || brand.googleReviewUrl) && (
+            <div className="relative col-span-12 mt-4 flex flex-wrap items-end justify-between gap-4">
               <div className="max-w-2xl">
                 {brand.description && <p className={cx('leading-relaxed text-ash', NAME_FONT)} style={nameFontStyle(brand)}>{brand.description}</p>}
               </div>

@@ -95,7 +95,6 @@ export async function submitBrandApplication(form) {
         campaign_image: cover,
         logo_url: logo,
         contact_name: form.contactName.trim(),
-        email: form.email.trim(),
         phone: form.phone.trim(),
         whatsapp: form.whatsapp.trim(), // normalised and validated again by the database
         google_review_url: (form.googleReviewUrl || '').trim(), // optional; validated again by the database

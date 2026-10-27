@@ -17,7 +17,7 @@ import { brandCategoryLabel } from '../data/taxonomy.js'
 
 const CATEGORIES = ['Streetwear', 'Contemporary', 'Minimal', 'Utility', 'Experimental', 'Knitwear', 'Outerwear', 'Accessories']
 
-const EMPTY = { name: '', description: '', contactName: '', email: '', phone: '', whatsapp: '', googleReviewUrl: '', category: '', website: '', city: '', coverFile: '', logoFile: '' }
+const EMPTY = { name: '', description: '', contactName: '', phone: '', whatsapp: '', googleReviewUrl: '', category: '', website: '', city: '', coverFile: '', logoFile: '' }
 
 export default function BecomePartner() {
   const { submitApplication, brands } = useStore()
@@ -32,7 +32,7 @@ export default function BecomePartner() {
 
   useEffect(() => {
     if (!auth.profile) return
-    setForm((f) => ({ ...f, contactName: f.contactName || auth.profile.full_name || '', email: f.email || auth.profile.email || '', phone: f.phone || auth.profile.phone || '' }))
+    setForm((f) => ({ ...f, contactName: f.contactName || auth.profile.full_name || '', phone: f.phone || auth.profile.phone || '' }))
   }, [auth.profile])
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
@@ -56,7 +56,6 @@ export default function BecomePartner() {
     if (form.name.trim().length < 2) er.name = t('validation.brandName')
     if (!form.description.trim()) er.description = t('validation.description')
     if (form.contactName.trim().length < 2) er.contactName = t('validation.contactName')
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) er.email = t('validation.email')
     if (form.phone.replace(/\D/g, '').length < 8) er.phone = t('validation.phone')
     if (!normalizeWhatsApp(form.whatsapp)) er.whatsapp = t('validation.whatsapp')
     if (form.googleReviewUrl.trim() && !normalizeGoogleReviewUrl(form.googleReviewUrl)) er.googleReviewUrl = t('validation.googleReview')
@@ -207,11 +206,6 @@ export default function BecomePartner() {
                 {CATEGORIES.map((c) => <option key={c} value={c}>{brandCategoryLabel(c)}</option>)}
               </select>
               {err('category')}
-            </div>
-            <div>
-              <label htmlFor="bemail" className="label">{t('fields.email')}</label>
-              <input id="bemail" type="email" value={form.email} onChange={set('email')} autoComplete="email" className="field" aria-invalid={!!errors.email} />
-              {err('email')}
             </div>
             <div>
               <label htmlFor="bphone" className="label">{t('fields.phone')}</label>

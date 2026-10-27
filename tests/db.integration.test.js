@@ -571,6 +571,20 @@ describe('launch hardening', () => {
   })
 })
 
+describe('brand applications without an email', () => {
+  const NO_EMAIL = '00000000-0000-0000-0000-0000000000e1'
+  beforeAll(async () => { await t.db.exec(`insert into auth.users (id, email) values ('${NO_EMAIL}', null)`) })
+
+  it('accepts an application with no email and stores it as NULL; contact name is still required', async () => {
+    const app = { name: 'No Mail Label', description: 'Applying with a username-only account.', contact_name: 'Owner', category: 'Contemporary', whatsapp: '+20 122 777 8888', campaign_image: 'https://example.test/cover.jpg' }
+    await t.as('authenticated', NO_EMAIL, async () => {
+      await expect(t.rows('select public.submit_brand_application($1)', [{ ...app, contact_name: '' }])).rejects.toThrow(/Contact name is required/)
+      await t.rows('select public.submit_brand_application($1)', [app])
+    })
+    expect((await t.rows(`select email, status from public.brands where name = 'NO MAIL LABEL'`))[0]).toEqual({ email: null, status: 'pending' })
+  })
+})
+
 describe('one brand per owner', () => {
   const SOLO = '00000000-0000-0000-0000-000000000020'
   const RACER = '00000000-0000-0000-0000-000000000021'

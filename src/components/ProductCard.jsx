@@ -50,7 +50,7 @@ function StackedCard({ product, brand, className }) {
           <h3 className="mt-1.5 text-sm font-medium leading-snug text-ink sm:text-lg">{product.name}</h3>
           {/* the photo keeps to the bottom so photos line up across a row when names wrap differently */}
           <div className="mt-3 flex flex-1 flex-col justify-end">
-            <div className="relative aspect-[8/5] overflow-hidden rounded-xl bg-[#f2f2ef]">
+            <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-[#f2f2ef]">
               {main && (
                 <Img
                   src={main.src}

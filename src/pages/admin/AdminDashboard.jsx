@@ -114,7 +114,7 @@ function BrandDetail({ brand, onClose, actions }) {
     [t('admin.category'), brandCategoryLabel(brand.category)],
     [t('fields.city'), brand.city || '—'],
     [t('admin.contact'), brand.contactName],
-    [t('fields.email'), <span dir="ltr">{brand.email}</span>],
+    ...(brand.email ? [[t('fields.email'), <span dir="ltr">{brand.email}</span>]] : []),
     [t('fields.phone'), <span dir="ltr">{brand.phone || '—'}</span>],
     [t('fields.googleReview'), brand.googleReviewUrl ? <a href={brand.googleReviewUrl} target="_blank" rel="noopener noreferrer" dir="ltr" className="break-all underline underline-offset-4">{brand.googleReviewUrl}</a> : <span className="text-stone">{t('admin.reviewMissing')}</span>],
     [t('fields.whatsapp'), brand.whatsapp ? <span dir="ltr">{formatWhatsApp(brand.whatsapp)}</span> : <span className="text-clay">{t('admin.whatsappMissing')}</span>],
@@ -221,7 +221,7 @@ function Applications() {
                 <div className="flex flex-wrap items-center gap-2"><p className="font-semibold">{b.name}</p><StatusBadge status={b.status} /></div>
                 <p className="mt-1 line-clamp-2 text-sm text-ash">{b.description}</p>
                 <p className="mt-1 text-xs text-stone">
-                  {brandCategoryLabel(b.category)} · {b.contactName} · <span dir="ltr">{b.email}</span> · {t('admin.appliedOn', { date: formatDateTime(b.submittedAt ?? b.joinedAt) })}
+                  {brandCategoryLabel(b.category)} · {b.contactName}{b.email && <> · <span dir="ltr">{b.email}</span></>} · {t('admin.appliedOn', { date: formatDateTime(b.submittedAt ?? b.joinedAt) })}
                 </p>
                 {b.applicant && (
                   <p className="mt-1 flex items-center gap-1.5 text-xs text-ash"><UserRound className="h-3.5 w-3.5" /> {t('admin.applicantAccount')}: <span dir="ltr">{accountLabel(b.applicant.email, b.applicant.username)}</span></p>

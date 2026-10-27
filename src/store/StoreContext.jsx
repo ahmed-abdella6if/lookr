@@ -178,7 +178,6 @@ export function StoreProvider({ children }) {
         appliedBy: 'demo-user',
         submittedAt: new Date().toISOString(),
         contactName: form.contactName,
-        email: form.email,
         phone: form.phone,
         whatsapp: normalizeWhatsApp(form.whatsapp),
         googleReviewUrl: normalizeGoogleReviewUrl(form.googleReviewUrl),

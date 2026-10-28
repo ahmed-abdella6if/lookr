@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, PackageSearch, Share2, Store } from 'lucide-react'
 import { resolveImage } from '../data/images.js'
+import Img from '../components/Img.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import BrandWordmark from '../components/BrandWordmark.jsx'
 import RateOnGoogle from '../components/RateOnGoogle.jsx'
@@ -112,9 +113,13 @@ export default function BrandStore() {
         <div className="mx-auto mt-6 grid max-w-[1400px] grid-cols-12 gap-x-6 px-5 sm:px-10">
           <div className="relative col-span-12 self-start">
             <div className="relative aspect-square overflow-hidden sm:aspect-[21/9]" style={brand.logoUpload ? undefined : { background: brand.accent }}>
-              {/* the brand's own logo takes the banner photo's place, with no colour, overlay or frame
-                  behind it; brands without a logo keep the plain banner colour */}
-              {brand.logoUpload ? <BannerLogo brand={brand} /> : <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />}
+              {/* the brand's own logo, with no colour, overlay or frame behind it; a brand without a logo
+                  shows the cover photo it uploaded when applying (the banner colour shows only if neither exists) */}
+              {brand.logoUpload ? (
+                <BannerLogo brand={brand} />
+              ) : (
+                brand.campaign && <Img src={brand.campaign} alt={brand.campaignAlt} w={1600} eager className="absolute inset-0" />
+              )}
               <span className="eyebrow absolute end-4 top-4 bg-bone px-2 py-1 text-[0.58rem]">{t('store.campaign')}</span>
             </div>
           </div>

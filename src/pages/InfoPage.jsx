@@ -6,7 +6,7 @@ import { t } from '../i18n/core.js'
 const PAGES = {
   about: { body: ['p1', 'p2'] },
   // the email and phone lines open the mail app / dialler
-  contact: { body: ['p1', 'p2', 'p3'], links: { p1: 'mailto:lookr260@gmail.com', p2: 'tel:+201201025245' } },
+  contact: { body: ['p1', 'p2', 'p3'], links: { p1: 'mailto:lookr260@gmail.com', p2: 'tel:+201009660773' } },
   shipping: { body: ['p1', 'p2', 'p3'] },
   privacy: { body: ['p1'] },
   terms: { body: ['p1'] },
